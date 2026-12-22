@@ -53,9 +53,9 @@ Fixed: the dash ban in the generator sounded conditional; house rules outside th
 - **M-3**: "March 3rd" and "March 3", "two times" and "twice", "the two tools" and "both tools" count as different numbers.
 - **M-4**: `&ndash;`, the `bn` scale, "WE" and the count of "we" in a comparison of two runs have no test.
 
-## Spec evolution candidate
+## Spec evolution (resolved)
 
-FR-012 and scenario 5 of User Story 2 keep a not-X-but-Y sentence only when it corrects a stated belief. The catalog also keeps one that corrects what the reader is likely to assume. The backups-and-keys example, which the spec requires under Keep, needs this wider reading. The maintainer confirmed the wording of the catalog, and the spec now says the same.
+FR-012 and scenario 5 of User Story 2 kept a not-X-but-Y sentence only when it corrected a stated belief. The catalog also keeps one that corrects what the reader is likely to assume. The backups-and-keys example, which the spec requires under Keep, needed this wider reading. The maintainer confirmed the wording of the catalog, and the spec now says the same.
 
 ## Notes
 

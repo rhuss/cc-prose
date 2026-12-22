@@ -5,11 +5,11 @@
 
 ## Compliance Summary
 
-**Overall score: 97.5% after fixes (39 of 40 items)**
+**Overall score: 100% after fixes (40 of 40 items)**
 
 | Area | Compliant |
 |---|---:|
-| Functional requirements | 24 of 25 |
+| Functional requirements | 25 of 25 |
 | Edge cases | 8 of 8 |
 | Success criteria | 7 of 7 |
 
@@ -17,7 +17,7 @@ SC-007 is not scored. The blind comparison is handed over outside the repository
 
 Before the fixes the score was 85% (34 of 40). The first check did not see this. The review agents found the gaps in FR-005, FR-006, FR-008, FR-013 and FR-023.
 
-**Open deviation (minor):** FR-012 keeps a not-X-but-Y sentence only for a stated belief, the catalog also for a likely assumption. Resolved: the maintainer confirmed the wording of the catalog, and the spec now says the same.
+**Resolved deviation:** FR-012 kept a not-X-but-Y sentence only for a stated belief, the catalog also for a likely assumption. The maintainer confirmed the wording of the catalog, and the spec now says the same.
 
 **Extra features:** none.
 

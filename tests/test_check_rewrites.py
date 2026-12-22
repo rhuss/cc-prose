@@ -57,8 +57,10 @@ class RuleTests(unittest.TestCase):
         for rewrite in ('The I/O works.', 'Part I covers the tool.', 'A type I error is rare.',
                         'I. Introduction', 'The US market, i.e. the tool.',
                         'Use `I` here.', '```\nI = we\n```\nThe tool.', '[tool](https://x.test/I/we)',
-                        'See https://x.test/me/my for the tool.'):
+                        'See https://x.test/me/my for the tool.', 'The logs are a gold mine of data.',
+                        'Deploy my-app to us-east.'):
             self.assertClean('The tool works.', rewrite)
+        self.assertClean('The road 95 is closed.', 'I-95 is closed.')
 
     def test_first_person_in_source_quotation_only(self):
         source = 'She said "I will fix the pump".'
@@ -74,7 +76,8 @@ class RuleTests(unittest.TestCase):
     # Dashes
 
     def test_dashes(self):
-        for rewrite in ('It works — mostly.', 'It works – mostly.', 'It works -- mostly.', 'It works&mdash;mostly.'):
+        for rewrite in ('It works — mostly.', 'It works – mostly.', 'It works -- mostly.', 'It works&mdash;mostly.',
+                        'It works --\nmostly.', 'https://x.test—it works.'):
             self.assertFails('dashes', 'It works, mostly.', rewrite)
 
     def test_dash_look_alikes(self):
@@ -109,8 +112,30 @@ class RuleTests(unittest.TestCase):
                 ('It grew 25%.', 'It grew twenty-five percent.'),
                 ('It has 1 star.', 'It has one star.'),
                 ('It has 0 bugs.', 'It has no bugs.'),
-                ('It weighs 1.50 kg.', 'It weighs 1.5 kg.')]:
+                ('It weighs 1.50 kg.', 'It weighs 1.5 kg.'),
+                ('It has 7B parameters.', 'It has 7 billion parameters.'),
+                ('It costs $5-10M.', 'It costs $5 million to $10 million.'),
+                ('Between 100 and 200 users came.', 'Between one hundred and two hundred users came.'),
+                ('It has 2,000 and 3,000 users.', 'It has two thousand and three thousand users.'),
+                ('It has 120,000 users.', 'It has one hundred and twenty thousand users.'),
+                ('It has 2,300 users.', 'It has two thousand three hundred users.'),
+                ('It opens at 3:00 pm.', 'It opens at 3 pm.'),
+                ('It took 2.5 hours.', 'It took two and a half hours.'),
+                ('It shipped on 2026-03-04.', 'It shipped on March 4, 2026.'),
+                ('It uses port `8080`.', 'It uses port 8080.'),
+                ('It uses port 8080.', 'It uses port `8080`.')]:
             self.assertClean(source, rewrite)
+
+    def test_changed_numbers_that_look_alike(self):
+        for source, rewrite in [
+                ('It has 5M users.', 'It has 5B users.'),
+                ('A rise by 1% after a deploy.', 'A rise after a deploy.'),
+                ('A rise after a deploy.', 'A rise by 1% after a deploy.'),
+                ('It runs on Python 3.10.', 'It runs on Python 3.1.'),
+                ('It costs S$500.', 'It costs S$600.'),
+                ('Between one hundred and two hundred users.', 'About 10,200 users.'),
+                ('It shipped on 2026-03-04.', 'It shipped on 2026-05-04.')]:
+            self.assertTrue(self.rules(source, rewrite)[0], (source, rewrite))
 
     def test_units_and_prices_are_numbers(self):
         for text in ('It costs $500.', 'It takes 5ms.', 'It needs 2GB.', 'It is 10x faster.', 'It costs US$500.'):
@@ -136,6 +161,9 @@ class RuleTests(unittest.TestCase):
     def test_altered_quotation(self):
         source = 'She said, "Let that sink in — twice."'
         self.assertFails('quotes', source, 'She said, "Let that sink in, twice."')
+
+    def test_altered_short_quotation(self):
+        self.assertFails('quotes', 'He called it "not ready" today.', 'He called it "ready" today.')
 
     def test_dropped_quotation(self):
         self.assertFails('quotes', 'He said "it is on the way" today.', 'He said it was coming today.')

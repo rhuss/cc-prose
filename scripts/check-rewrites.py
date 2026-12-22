@@ -94,7 +94,7 @@ INLINE_CODE = re.compile(r'(?<!`)(`+)(?!`)((?:(?!\n[ \t>]*\n).)+?)(?<!`)\1(?!`)'
 LINK_TARGET = re.compile(r'\]\((?:<[^>\n]*>|(?:[^()\s]|\([^()\s]*\))*)(?:\s+"[^"\n]*")?\)')
 LINK_DEFINITION = re.compile(r'^[ \t]*\[[^\]^][^\]]*\]:[ \t]*\S.*$', re.M)
 LINK_REFERENCE = re.compile(r'(?<=\])\[[^\]\n]*\]|\[\^[^\]\n]+\]')
-BARE_URL = re.compile(r'<?\b(?:https?://|www\.)[^\s)>\]"\'”’]+>?')
+BARE_URL = re.compile(r'<?\b(?:https?://|www\.)[^\s)>\]"\'”’—–]+>?')
 SINGLE_START = r"(?<![A-Za-z0-9])['‘](?!(?:\d0s|tis|twas|em|cause|til|n)\b)(?=\S)"
 SINGLE_QUOTE = re.compile(
     SINGLE_START + r"((?:[^'‘’\n]|\n(?![ \t>]*\n)|(?<=[A-Za-z0-9])['’](?=[A-Za-z0-9]))+)(?<=\S)['’](?![A-Za-z0-9])")
@@ -153,15 +153,17 @@ ROMAN_ONE = re.compile(
     r"\b(?:Part|Chapter|Section|Volume|Vol\.|Book|Act|Appendix|Phase|Stage|Type|Class|Level|Tier|Grade|Title|Article|War)"
     r" I\b(?!['’])|\b(?:type|phase|class|stage|grade) I (?:errors?|trials?|stud(?:y|ies)|diabetes|clinical)\b")
 LIST_ROMAN = re.compile(r'^[ \t>#]*I[.)](?=\s)', re.M)
+MINE_NOUN = re.compile(r'\b(?:an?|the|this|that|each|every|old|open|gold|silver|coal|salt|copper|iron|land|data) mine\b', re.I)
+WORD_START, WORD_END = r'(?<![A-Za-z0-9/])(?<![A-Za-z0-9]-)', r'(?![A-Za-z0-9/]|-[A-Za-z0-9])'  # not my-app, us-east-1
 SINGULAR = re.compile(
-    r"(?<![A-Za-z0-9/])(?:I(?![A-Za-z0-9/]|\.[A-Za-z])|i(?=['’](?:m|ve|ll|d)\b| [a-z])"
-    r"|[Mm]e|(?:[Mm]y|MY)(?:self)?|[Mm]ine)(?![A-Za-z0-9/])")
-PLURAL = re.compile(r"(?<![A-Za-z0-9/])(?:[Ww]e|WE|[Uu]s|[Oo]ur|OUR|[Oo]urs|[Oo]urselves|[Ll]et['’]s)(?![A-Za-z0-9/])")
-DASH = re.compile(r'[—–―]|&[mn]dash;|(?<=[^\s|])[ \t]+-{2,3}[ \t]+(?=[^\s|])')
+    WORD_START + r"(?:I(?!\.[A-Za-z])|i(?=['’](?:m|ve|ll|d)\b| [a-z])|[Mm]e|(?:[Mm]y|MY)(?:self)?|[Mm]ine)" + WORD_END)
+PLURAL = re.compile(
+    WORD_START + r"(?:[Ww]e|WE|[Uu]s|[Oo]ur|OUR|[Oo]urs|[Oo]urselves|[Ll]et['’]s)" + WORD_END)
+DASH = re.compile(r'[—–―]|&[mn]dash;|(?<=[^\s|])[ \t]+-{2,3}(?:[ \t]+(?=[^\s|])|[ \t]*\n(?=[ \t]*[^\s|-]))')
 
 
 def first_person(text):
-    text = LIST_ROMAN.sub(' ', ROMAN_ONE.sub(' ', text))
+    text = MINE_NOUN.sub(' ', LIST_ROMAN.sub(' ', ROMAN_ONE.sub(' ', text)))
     return len(SINGULAR.findall(text)), len(PLURAL.findall(text))
 
 
@@ -176,15 +178,24 @@ SMALL = r'(?:(?:' + '|'.join(TENS) + r')(?:-(?:' + '|'.join(list(UNITS)[:9]) + r
 MULTIPLIER = r'(?:' + '|'.join(MULTIPLIERS) + r')'
 ORDINAL_TAIL = r'(?!-(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\b)'
 NUMBER_WORDS = re.compile(
-    rf'\b(?:(?:{SMALL}|a) {MULTIPLIER}\b(?:(?: and)? {SMALL}\b(?: {MULTIPLIER}\b)?| {MULTIPLIER}\b)*|{SMALL}\b)'
+    rf'\b(?:(?:{SMALL}|a) {MULTIPLIER}\b(?: {MULTIPLIER}\b|(?<=hundred) and {SMALL}(?= (?:thousand|million|billion)\b)'
+    rf'| and {SMALL}\b(?! {MULTIPLIER}\b)| {SMALL}\b(?: {MULTIPLIER}\b)?)*|{SMALL}\b)(?P<half> and a half\b)?'
     + ORDINAL_TAIL, re.I)
+BETWEEN = re.compile(rf'(\b(?:between|both) [a-z -]*?\b{MULTIPLIER}) and ', re.I)
 DIGITS = r'(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)*)'
 NUMBER = re.compile(
-    rf'(?P<money>[$€£])?(?P<digits>{DIGITS})(?:(?P<ordinal>st|nd|rd|th)\b|(?P<scale>[kK]|[MB]|bn)(?![A-Za-z0-9])'
-    rf'|[ -](?P<word>{MULTIPLIER})\b)?', re.I)
+    rf'(?P<money>[$€£])?(?P<digits>{DIGITS})(?:(?P<ordinal>st|nd|rd|th)\b|(?P<half> and a half\b)'
+    rf'|(?P<scale>(?i:k|bn|m)|B)(?![A-Za-z0-9])|[ -](?P<word>(?i:{MULTIPLIER}))\b)?')
+# "5-10M" and "$5 to $10 million": the first number has the scale of the second
+RANGE = re.compile(rf'({DIGITS})((?:-|–| to )[$€£]?{DIGITS})((?i:k|bn)|[MB]|[ -](?i:{MULTIPLIER}))(?![A-Za-z0-9])')
 NOT_A_NUMBER = re.compile(
-    r'(?<![A-Za-z0-9])(?!(?:US|NZ|HK|AU|CA|A|C)\$\d)\$?[A-Z]{1,3}\$\d+'  # $A$1, A$1
-    r'|(?<![A-Za-z0-9])[A-Za-z_]+\d[A-Za-z0-9_]*(?:\.\d+)*')              # v2.9.0, K8s, A1
+    r'(?<![A-Za-z0-9$])\$[A-Z]{1,3}\$?\d+\b'                 # $A$1
+    r'|(?<![A-Za-z0-9])[A-Za-z_]+\d[A-Za-z0-9_]*(?:\.\d+)*')  # v2.9.0, K8s, A1
+VERSION = re.compile(r'(?<=[a-z] )(?<![A-Za-z0-9.])\d+\.\d*0(?![\d.]*\d)')
+MONTHS = ('January February March April May June July August September October November December').split()
+MONTH = '(?:' + '|'.join(MONTHS) + ')'
+ISO_DATE = re.compile(r'(?<![\d-])(\d{4})-(0[1-9]|1[0-2])-(\d{2})(?![\d-])')
+MONTH_DATE = re.compile(rf'\b({MONTH})(?= \d)|(?<=\d )({MONTH})\b')
 LIST_MARKER = re.compile(r'^[ \t>]*\d{1,3}[.)](?=[ \t])', re.M)
 
 
@@ -207,7 +218,19 @@ def numbers(text):
     """Values in the text, from two up when written as a word."""
     text = LIST_MARKER.sub(' ', text)
     text = re.sub(r'\s+', ' ', NOT_A_NUMBER.sub(' ', text))
-    found = set()
+    text = ISO_DATE.sub(lambda m: f'{int(m[3])} {MONTHS[int(m[2]) - 1]} {m[1]}', text)
+    text = re.sub(r'(?<=\d):00\b', '', text)
+    text = BETWEEN.sub(r'\1, ', text)
+    text = RANGE.sub(r'\1\3\2\3', text)
+    found = {f'{m[1] or m[2]}' for m in MONTH_DATE.finditer(text)}
+
+    def take_version(match):
+        """After a name, 3.10 is a version and not the same as 3.1."""
+        word = re.search(r'([A-Za-z]+) $', text[:match.start()])
+        if not word or not (word[1][0].isupper() or word[1] in ('version', 'release')):
+            return match[0]
+        found.add(match[0])
+        return ' '
 
     def take_digits(match):
         if match['ordinal']:
@@ -217,19 +240,24 @@ def numbers(text):
             found.add(digits)
             return ' '
         value = Fraction(digits)
-        scale = match['scale']
-        if match['word']:
+        scale = (match['scale'] or '')
+        if match['half']:
+            value += Fraction(1, 2)
+        elif match['word']:
             value *= MULTIPLIERS[match['word'].lower()]
-        elif scale in ('k', 'K'):
+        elif scale.lower() == 'k':
             value *= 1000
-        elif scale and match['money']:
-            value *= 10 ** 6 if scale.upper() == 'M' else 10 ** 9
+        elif scale == 'M' or scale == 'm' and match['money']:
+            value *= 10 ** 6
+        elif scale == 'B' or scale.lower() == 'bn':
+            value *= 10 ** 9
         found.add(value)
         return ' '
 
-    text = NUMBER.sub(take_digits, text)
+    text = NUMBER.sub(take_digits, VERSION.sub(take_version, text))
     for match in NUMBER_WORDS.finditer(text):
-        value = words_to_number(match.group(0))
+        half = match['half'] or ''
+        value = words_to_number(match[0][:len(match[0]) - len(half)]) + (Fraction(1, 2) if half else 0)
         if value > 1:
             found.add(Fraction(value))
     return found
@@ -241,13 +269,19 @@ def show(value):
     return value
 
 
-def says_the_same(value, text):
-    """1 and 0 have ordinary words as counterparts, which are not counted as numbers."""
-    return (value == 1 and re.search(r'\b(?:one|single|an?)\b', text, re.I)
-            or value == 0 and re.search(r'\b(?:zero|no|none|nothing)\b', text, re.I))
+def says_the_same(value, text, other):
+    """1 and 0 have ordinary words as counterparts: "1 star" and "a star", "0 bugs" and "no bugs"."""
+    words = {1: 'one|an?|single', 0: 'zero|no'}.get(value)
+    nouns = re.findall(rf'(?<![\d.,$]){value} ([A-Za-z]+)', text) if words else []
+    return bool(nouns) and all(
+        re.search(rf'\b(?:{words})\s+(?:\w+\s+)?{re.escape(noun.rstrip("s"))}', other, re.I) for noun in nouns)
 
 
 def number_findings(source, rewrite):
+    """Compare raw texts. Numbers in code do not count, but a number may move into or out of inline code."""
+    code_source, code_rewrite = (
+        numbers(' '.join(m[2] for m in INLINE_CODE.finditer(FENCE.sub(blank, text)))) for text in (source, rewrite))
+    source, rewrite = strip_markup(source), strip_markup(rewrite)
     quoted_source = [q for _, _, q in quote_spans(source)]
     quoted_rewrite = [q for _, _, q in quote_spans(rewrite)]
     out_source, out_rewrite = without_quotations(source), without_quotations(rewrite)
@@ -258,10 +292,10 @@ def number_findings(source, rewrite):
         other = plain(other)
         return set().union(*(numbers(q) for q in quotations if contains(other, quote_text(q))), set())
 
-    added = in_rewrite - in_source - moved(quoted_source, out_rewrite)
-    dropped = in_source - in_rewrite - moved(quoted_rewrite, out_source)
-    added = {v for v in added if not says_the_same(v, out_source)}
-    dropped = {v for v in dropped if not says_the_same(v, out_rewrite)}
+    added = in_rewrite - in_source - code_source - moved(quoted_source, out_rewrite)
+    dropped = in_source - in_rewrite - code_rewrite - moved(quoted_rewrite, out_source)
+    added = {v for v in added if not says_the_same(v, out_rewrite, out_source)}
+    dropped = {v for v in dropped if not says_the_same(v, out_source, out_rewrite)}
     for rule, values in (('numbers_added', added), ('numbers_dropped', dropped)):
         if values:
             yield Finding(rule, ', '.join(sorted(map(show, values))), len(values))
@@ -280,7 +314,11 @@ def quote_findings(source, rewrite):
         if contains(rewrite_text, quotation):
             unmarked.append(quotation)
         elif len(quotation.split()) <= 2:
-            short.append(quotation)
+            words = set(quotation.lower().split())
+            if any(words & set(q.lower().split()) for q in new if q not in old and q not in altered):
+                altered.append(quotation)
+            else:
+                short.append(quotation)
         else:
             dropped.append(quotation)
 
@@ -310,7 +348,7 @@ def compare(source, rewrite, allow=frozenset(), expect_unchanged=False):
     if lines and 'dashes' not in allow:
         failures.append(Finding('dashes', 'line ' + ', '.join(map(str, lines)), len(lines)))
 
-    failures += [f for f in number_findings(bare_source, bare_rewrite) if f.rule not in allow]
+    failures += [f for f in number_findings(source, rewrite) if f.rule not in allow]
 
     if 'quotes' not in allow:
         quote_failures, quote_warnings = quote_findings(source, rewrite)

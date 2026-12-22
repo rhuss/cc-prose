@@ -53,11 +53,11 @@
 
 **Independent Test**: `tests/test_catalog.py` finds no pattern list in the three skills
 
-- [ ] T017 [US3] Add failing tests to `tests/test_catalog.py`: both skills link to the catalog, hold no word list of their own, no category count, 500-word limit and no neutral-tone line in content-generator, severity rule in pre-validator. Also: the voice exception for detected voices, the rule for three AI vocabulary words, measurement validation without an audit, audit results only when an audit ran, the removed voice-architect lines
-- [ ] T018 [P] [US3] Change `prose/skills/pre-validator/SKILL.md` per plan.md and FR-019. Keep phases 2 to 7, report layout and scoring. In the voice phase, an auto-detected voice is checked for formality and rhythm only
-- [ ] T019 [P] [US3] Change `prose/skills/content-generator/SKILL.md` per plan.md, FR-014, FR-018 and FR-020, including Step 3 ("we" share), Step 6 tolerance, examples and key principles. Also: Step 2 ("Inject personality", its own parameter tables, "Demand specific examples, real names, actual numbers") obeys Protect; measurement validation runs without the audit; Step 7 reports audit results only when an audit ran
-- [ ] T020 [P] [US3] Change `prose/knowledge-base/voice-autodetect.md`: a detected voice sets formality and rhythm only. Signature phrases of a template never override the catalog and are ignored for a detected voice. Change `prose/skills/voice-architect/SKILL.md` in the same way ("Injecting personality", "Personality Injection", its auto-detection section, "Clean writing without personality reads like AI")
-- [ ] T021 [P] [US3] Update `prose/commands/write.md` and `prose/commands/check.md`
+- [X] T017 [US3] Add failing tests to `tests/test_catalog.py`: both skills link to the catalog, hold no word list of their own, no category count, 500-word limit and no neutral-tone line in content-generator, severity rule in pre-validator. Also: the voice exception for detected voices, the rule for three AI vocabulary words, measurement validation without an audit, audit results only when an audit ran, the removed voice-architect lines
+- [X] T018 [P] [US3] Change `prose/skills/pre-validator/SKILL.md` per plan.md and FR-019. Keep phases 2 to 7, report layout and scoring. In the voice phase, an auto-detected voice is checked for formality and rhythm only
+- [X] T019 [P] [US3] Change `prose/skills/content-generator/SKILL.md` per plan.md, FR-014, FR-018 and FR-020, including Step 3 ("we" share), Step 6 tolerance, examples and key principles. Also: Step 2 ("Inject personality", its own parameter tables, "Demand specific examples, real names, actual numbers") obeys Protect; measurement validation runs without the audit; Step 7 reports audit results only when an audit ran
+- [X] T020 [P] [US3] Change `prose/knowledge-base/voice-autodetect.md`: a detected voice sets formality and rhythm only. Signature phrases of a template never override the catalog and are ignored for a detected voice. Change `prose/skills/voice-architect/SKILL.md` in the same way ("Injecting personality", "Personality Injection", its auto-detection section, "Clean writing without personality reads like AI")
+- [X] T021 [P] [US3] Update `prose/commands/write.md` and `prose/commands/check.md`
 
 ## Phase 7: User Story 4 - Take over upstream changes as a reviewable diff (P3)
 

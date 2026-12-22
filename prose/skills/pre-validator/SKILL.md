@@ -14,6 +14,8 @@ allowed-tools:
 
 **Before running:** Read [the harness guide](../../docs/harnesses.md) for resource paths, native tools, interaction, shared configuration, and skill invocation. Use its source map for configuration/profile discovery. Slash-command and question-schema examples below describe workflow intent; use the current harness's supported equivalents.
 
+Then read [the pattern catalog](../../knowledge-base/patterns.md) in full. It is the only list of AI patterns. If the file is missing, report its path, ask the user to reinstall the prose plugin, and stop. Do not work from memory.
+
 # Pre-Validator Skill
 
 You are a comprehensive content validator that performs **final quality checks** before content is submitted or published.
@@ -21,7 +23,7 @@ You are a comprehensive content validator that performs **final quality checks**
 ## Your Mission
 
 Validate content against ALL quality criteria:
-1. **AI Pattern Scan** (33 humanizer categories)
+1. **AI Pattern Scan** (every entry of the pattern catalog)
 2. **Stoplist Word Check** (forbidden words)
 3. **Style Compliance** (from style-editor rules)
 4. **Flow Quality** (from flow-editor rules)
@@ -80,146 +82,22 @@ fi
 
 ### Phase 1: AI Pattern Scan
 
-Scan the entire file against all 33 humanizer pattern categories.
+1. **Scan** the whole file for each entry of the catalog, using its **Detect** field. Count triads across the whole text as well.
+2. **Drop false alarms.** Check each match against the entry's **Keep** field, the Protect section, and the section "Not reliable on their own". Text inside quotations, code and link targets is never a finding.
+3. **Assign the severity** by the Severity section of the catalog:
 
-**After scanning, apply the Detection Guidance (below) before assigning final severity.** For each finding:
-1. Stoplist words are always CRITICAL regardless of isolation or clustering.
-2. Check if 3+ different tell types co-occur in the same paragraph. If so, restore each to its original default severity (cluster mode). Skip steps 3-4 for clustered tells.
-3. Check if the tell appears in the false-positive list and is isolated (no other tells in the same paragraph). If so, do not flag it as an AI pattern finding. (Style rules still apply separately.)
-4. Check if the tell is isolated (single tell in the paragraph) but NOT on the false-positive list. If so, downgrade to LOW severity.
+   | Severity | Finding |
+   |---|---|
+   | CRITICAL | `chatbot-residue`, `knowledge-limits`, every stoplist word (Phase 2) |
+   | HIGH | any other `strong` entry, also when it occurs only once |
+   | MEDIUM | a `weak alone` entry with at least one other pattern in the same paragraph, or three or more different words of `ai-vocabulary` in one paragraph |
+   | LOW | a `weak alone` entry that is alone in its paragraph |
 
-The severity tiers below define the **default** severity for each pattern. The Detection Guidance may adjust the final severity based on isolation and clustering.
+4. **Count once.** A passage counts once, for the entry that matches it best.
+5. **Report** each finding with line, slug, the passage, and a suggestion based on the entry's **Fix** field. Do not suggest facts, opinions or first person that the text lacks.
+6. **Note human writing signals.** Look for the items in the section "Human writing signals" of the catalog, and record type, example and location. They appear in the report and do not change the score.
 
-#### CRITICAL Severity (must not appear)
-
-**Chatbot Artifacts:**
-- "I hope this helps", "Of course!", "Certainly!", "You're absolutely right"
-- "Would you like...", "let me know", "here is a...", "feel free to"
-
-**Knowledge Cutoff Disclaimers:**
-- "as of my training", "based on available information"
-- "While specific details are limited...", "up to my last training update"
-
-#### HIGH Severity (strongly recommend fixing)
-
-**AI Vocabulary Words:**
-- delve, leverage, utilize, robust, comprehensive, crucial, pivotal
-- foster, garner, underscore, testament, tapestry, vibrant, landscape
-- meticulous, paramount, harness, facilitate, enhance, enduring
-
-**Significance Inflation:**
-- "stands as", "serves as", "is a testament", "vital role"
-- "pivotal role", "key turning point", "evolving landscape", "indelible mark"
-
-**Promotional Language:**
-- boasts, vibrant, groundbreaking, renowned, breathtaking, stunning
-- nestled, in the heart of, must-visit, rich cultural heritage
-
-**Superficial -ing Analyses:**
-- highlighting, underscoring, emphasizing, fostering, showcasing
-- ensuring, reflecting, symbolizing, contributing to, cultivating
-
-**Style Issues:**
-- Curly quotes (" " ' ')
-- Em dash (---)
-- En dash (--)
-- Decorative emojis in headings
-
-#### MEDIUM Severity (should fix)
-
-**Filler Phrases:**
-- "in order to" (use "to")
-- "due to the fact that" (use "because")
-- "at this point in time" (use "now")
-- "has the ability to" (use "can")
-- "it is important to note that" (just state it)
-
-**Hedging:**
-- "could potentially", "might possibly", "it seems that"
-- "there's a possibility", "it appears that"
-
-**Copula Avoidance:**
-- "serves as" (use "is")
-- "stands as" (use "is")
-- "represents a" (use "is")
-- "functions as" (use "is")
-
-**Negative Parallelisms:**
-- "not only but", "it's not just about", "not just a"
-
-**Generic Conclusions:**
-- "the future looks bright", "exciting times lie ahead"
-- "represents a major step in the right direction"
-
-#### LOW Severity (optional)
-
-**Rule of Three Overuse:**
-- Forced groupings of three items when fewer would suffice
-
-**Boldface Overuse:**
-- Mechanical bold emphasis throughout
-
-**Inline Header Lists:**
-- "- **Header:** content" pattern excessively
-
-### Detection Guidance
-
-Before assigning final severity to each finding, apply the following detection guidance to reduce false positives and catch true clusters. These rules adjust *AI detection scoring only*. They do not override project-level style rules (from CLAUDE.md or style configuration), which are enforced separately.
-
-#### False-Positive List (NOT reliable AI indicators on their own)
-
-The following patterns are common in human writing and should NOT be treated as AI tells when they appear in isolation (no other AI tells in the same paragraph):
-
-1. Perfect grammar and consistent style
-2. Mixed casual and formal registers
-3. Generic dry prose without specific AI tells
-4. Formal or academic vocabulary (unless it is a specific AI vocabulary word like "delve" or "tapestry")
-5. Letter-style opening/closing on a comment
-6. Common transition words in isolation (one "however" is not a tell)
-7. Curly quotes alone (auto-curled by editors)
-8. Em dashes alone (used frequently by journalists and editors)
-9. One short emphatic sentence
-10. "Honestly" or "look" mid-sentence
-11. Unsourced claims
-12. Correct, complex formatting
-
-When any of these appears as the only potential AI tell in a paragraph, do not flag it as an AI pattern finding.
-
-#### Isolation-Aware Severity Rules
-
-When classifying AI tells, apply isolation-aware severity:
-
-1. **Isolated tell**: A single AI tell with no other AI tells in the same paragraph. Downgrade the tell to **LOW** severity regardless of its default severity level.
-2. **Multiple tells (2 in same paragraph)**: Score each tell at its default severity level. No downgrade, no escalation.
-3. **Clustered tells (3+ different tell types in same paragraph)**: See Cluster Detection below.
-
-**Stoplist exception**: Stoplist words are always **CRITICAL** regardless of isolation. The isolation downgrade never applies to stoplist violations.
-
-#### Cluster Detection
-
-When 3 or more *different* AI tell types co-occur within the same paragraph:
-
-- This is a **cluster**, indicating a strong AI signal.
-- Restore each tell to its **original default severity** (the level defined in the severity tiers above, removing any isolation downgrade).
-- Report the cluster in the findings with a note that co-occurrence strengthens the AI signal.
-
-**Cluster rules:**
-- The threshold is 3+ *different* tell types. Three instances of the same tell type (e.g., three em dashes) do NOT form a cluster.
-- Tells must co-occur within the same paragraph. Tells spread across separate paragraphs do not form a cluster.
-- Stoplist words count toward cluster detection but always remain CRITICAL regardless.
-
-#### Human Writing Signals (positive indicators)
-
-The following patterns positively indicate human authorship. When detected, note them in the "Human Writing Signals Detected" report section. These are informational and do not modify the numeric score, but their presence should provide confidence that the content is human-written.
-
-1. **Specific, unusual, hard-to-fabricate detail**: Real addresses, unusual quotes, precise dates, obscure proper nouns that would require lived experience or deliberate research.
-2. **Mixed feelings and unresolved tension**: The writer expresses conflicting reactions or leaves a question open rather than resolving neatly (e.g., "I think this is mostly good, but it bothers me").
-3. **Dated, era-bound references**: References to specific cultural moments, technologies, or events that place the writing in a particular time and context.
-4. **First-person editorial choices the writer can defend**: Deliberate stylistic decisions where the writer explains their reasoning or shows awareness of alternatives.
-5. **Variety in sentence length**: Short and long sentences alternating naturally, including short emphatic sentences used for effect.
-6. **Genuine asides, parentheticals, self-corrections**: The writer interrupts their own flow with a correction, doubt, or tangent (e.g., "I keep wanting to say 'almost' here").
-
-**Detection instructions**: Scan the content for each signal type. When found, record the signal type, an example snippet, and its approximate location for the report.
+These rules cover AI patterns only. Style rules of the project (from CLAUDE.md or the style configuration) are checked separately in the next phases.
 
 ### Phase 2: Stoplist Word Check
 
@@ -343,7 +221,9 @@ If no voice profile is explicitly set, detect the most appropriate voice based o
 
 #### Voice Profile Validation
 
-If a voice profile is active (explicit or auto-detected):
+For an auto-detected voice, check formality and rhythm only: formality level, contractions, sentence length variation, short sentences and paragraph length. Skip every other item below. Missing opinions, humor, emotion or first person are not a mismatch, because a detected voice is no basis for them.
+
+For an explicit profile (named by the user, or configured for the project with a concrete voice), check all items:
 
 **Characteristics:**
 - [ ] Formality level matches profile
@@ -376,7 +256,7 @@ If a voice profile is active (explicit or auto-detected):
 
 **Measurement Validation (when measurements section present):**
 
-When the voice profile contains a `measurements` section, validate the content against numeric targets using the same thresholds as the self-audit:
+When the voice profile contains a `measurements` section, validate the content against numeric targets using these thresholds:
 
 For each measurement field present:
 1. Compute the actual value from the content
@@ -442,8 +322,8 @@ Calculate and report:
 
 [List all CRITICAL severity issues with line numbers and suggestions]
 
-### AI Patterns - Chatbot Artifacts
-- Line 45: "I hope this helps" - Remove completely
+### AI Patterns
+- Line 45: `chatbot-residue`: "I hope this helps" - Remove completely
 
 ### Stoplist Words
 - Line 67: "leverage" - Replace with "use"
@@ -454,9 +334,9 @@ Calculate and report:
 
 [List all HIGH severity issues]
 
-### AI Vocabulary
-- Line 23: "delve into" - Replace with "explore" or "examine"
-- Line 89: "robust solution" - Replace with "reliable solution"
+### AI Patterns
+- Line 23: `not-x-but-y`: "It's not a cache, it's a promise" - State the claim directly
+- Line 89: `avoiding-is`: "serves as the entry point" - Use "is"
 
 ### Style Issues
 - Line 112: Curly quotes detected - Replace with straight quotes
@@ -467,9 +347,9 @@ Calculate and report:
 
 [List all MEDIUM severity issues]
 
-### Filler Phrases
-- Line 34: "in order to" - Simplify to "to"
-- Line 78: "due to the fact that" - Replace with "because"
+### AI Patterns
+- Line 34: `filler-phrases`: "in order to" - Use "to" (next to `passive-voice` in the same paragraph)
+- Line 78: `ai-vocabulary`: "robust", "crucial" and "enhance" in one paragraph - Use plain words
 
 ### Sentence Length
 - Line 156: 43 words - Split into two sentences
@@ -480,8 +360,8 @@ Calculate and report:
 
 [Summary count, details available on request]
 
-- Rule of three overuse: 2 instances
-- Boldface overuse: 3 instances
+- `hyphenated-pairs`: 2 instances
+- `passive-voice`: 3 instances
 
 ---
 
@@ -511,7 +391,9 @@ Calculate and report:
 
 ## Voice Consistency
 
-**Profile:** technical-friendly
+**Profile:** technical-friendly (explicit)
+
+[For an auto-detected voice, list only formality and rhythm]
 
 | Characteristic | Target | Actual | Status |
 |----------------|--------|--------|--------|
@@ -596,4 +478,4 @@ Warning: Voice profile [name] not found
 
 ---
 
-**Remember:** This is the final quality gate before publication. Be thorough, be specific, and provide actionable recommendations. The goal is publication-ready content with zero AI markers and consistent human voice.
+**Remember:** This is the final quality gate before publication. Be thorough, be specific, and provide actionable recommendations. The goal is text that is pleasant to read, free of AI idioms and consistent in its voice.

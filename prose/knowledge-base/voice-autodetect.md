@@ -5,6 +5,14 @@ When the voice profile is set to `auto` (or not specified), detect the appropria
 **IMPORTANT:** Always announce the detected voice before generating content:
 > "Using **[voice-name]** voice for this content."
 
+## What a Detected Voice Changes
+
+**A detected voice sets formality and rhythm only:** choice of words, contractions, sentence length and its variation, paragraph length. Ignore everything else in the template: first person, opinions, humor, emotion, personal experience, self-correction, and signature phrases. The user has not asked for them.
+
+First person and opinions need a basis: a voice named in the request, a concrete voice configured for the project, a writing sample, a request such as "argue for" or "in my words", or a source that already has them. The Voice basis section of `patterns.md` has the full rule.
+
+Signature phrases of a template never override the pattern catalog, not even for an explicit voice. If a phrase matches a catalog pattern, do not use it.
+
 ## Detection Algorithm
 
 Analyze the request for keywords, context, and intent. Match against patterns below in priority order (first match wins).
@@ -96,6 +104,8 @@ Or specify a default with auto-fallback:
 voice: "technical"      # Primary voice
 auto_detect: true       # Override based on context
 ```
+
+The primary voice counts as explicit. A voice that overrides it by detection counts as detected.
 
 ## Examples
 

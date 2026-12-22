@@ -138,12 +138,12 @@ personality_traits:
   # How directly points are delivered
   directness: "balanced"  # hedged, balanced, blunt
 
-# Specific phrase patterns to use
+# Specific phrase patterns to use (never ones that match knowledge-base/patterns.md)
 signature_phrases:
   - "Let me explain"
-  - "Here's the thing"
-  - "Worth noting"
-  - "The key insight is"
+  - "In practice"
+  - "As a rule of thumb"
+  - "What helped here"
 
 # Phrase patterns to avoid
 avoid_phrases:
@@ -253,7 +253,7 @@ Create a new voice profile interactively.
      "options": [
        {"label": "Hedged (0.2)", "description": "Qualifies claims: 'perhaps', 'might', 'it seems'"},
        {"label": "Moderate (0.5)", "description": "Balanced certainty, qualifies only uncertain points (Recommended)"},
-       {"label": "Assertive (0.8)", "description": "Direct claims, no hedging: 'this is', 'do this'"}
+       {"label": "Assertive (0.8)", "description": "Direct claims, hedges only where a fact is uncertain"}
      ]
    }
    ```
@@ -343,7 +343,7 @@ Create a new voice profile interactively.
      "question": "Include self-correction markers ('actually', 'I mean', 'well')?",
      "header": "Self-Correction",
      "options": [
-       {"label": "Yes", "description": "Signals real-time thinking, adds authenticity"},
+       {"label": "Yes", "description": "Uses such markers sparingly"},
        {"label": "No (Recommended)", "description": "Clean, pre-considered prose"}
      ]
    }
@@ -357,7 +357,7 @@ Create a new voice profile interactively.
      "options": [
        {"label": "Abstract", "description": "Conceptual, allows generalizations"},
        {"label": "Balanced (Recommended)", "description": "Mix of principles and concrete details"},
-       {"label": "Concrete", "description": "Specific examples, real names, actual numbers"}
+       {"label": "Concrete", "description": "Leads with the examples, names and numbers the material has"}
      ]
    }
    ```
@@ -394,7 +394,7 @@ Create a new voice profile interactively.
 
    To use this profile:
    - Set as project default: /prose:voice apply technical-friendly
-   - Use with content generation: /prose:write (will auto-detect)
+   - Use for one text: name it in the request, for example "in technical-friendly voice"
    ```
 
 ### apply
@@ -407,12 +407,12 @@ Apply a voice profile to content.
 2. **Read target file or text**
 3. **Analyze current voice characteristics**
 4. **Identify mismatches with profile**
-5. **Suggest/apply transformations**
+5. **Suggest/apply transformations** (see Voice Application Algorithm below)
 
 **Transformations include:**
 
 - Adjusting formality level (word choice, sentence structure)
-- Injecting personality (opinions, reactions, acknowledgments)
+- Letting more or less of the writer come through, as the profile asks
 - Updating pronoun usage
 - Adding/removing contractions
 - Adjusting sentence rhythm
@@ -486,9 +486,9 @@ Display details of a specific voice profile.
 
 ### Signature Phrases
 - "Let me explain"
-- "Here's the thing"
-- "Worth noting"
-- "The key insight is"
+- "In practice"
+- "As a rule of thumb"
+- "What helped here"
 
 ### Avoid Phrases
 - "It goes without saying"
@@ -503,6 +503,8 @@ When no voice profile is explicitly configured (or when set to `auto`), the syst
 **IMPORTANT:** When using auto-detection, always announce the detected voice:
 
 > Using **[voice-name]** voice for this content.
+
+**A detected voice sets formality and rhythm only.** Its settings for first person, opinions, humor and emotion, and its signature phrases, are ignored. They apply when the user names the voice or configures it for the project.
 
 ### Detection Algorithm
 
@@ -616,7 +618,7 @@ Neutral, authoritative:
 
 ## Voice Application Algorithm
 
-When applying a voice profile to content:
+When applying a voice profile to content, read [the pattern catalog](../../knowledge-base/patterns.md) first. Its Protect section comes before every profile setting: facts, numbers, quotations, conclusions and stated doubts stay, and nothing is invented. A profile does not override the patterns either, not even with its signature phrases.
 
 ### Formality Adjustments
 
@@ -624,7 +626,7 @@ When applying a voice profile to content:
 - Replace casual words with formal equivalents
 - Remove contractions
 - Use passive voice more selectively
-- Add transitional phrases
+- Make the links between sentences explicit where they are unclear
 
 **Decreasing formality (toward 0.0):**
 - Replace formal words with casual equivalents
@@ -632,34 +634,33 @@ When applying a voice profile to content:
 - Use more direct address ("you")
 - Shorten sentences
 
-### Personality Injection
+### Personality Adjustments
+
+Only for an explicit profile, never for a detected voice.
 
 **Increasing personality (toward 1.0):**
-- Add opinion markers: "I think", "What gets me is"
-- Add acknowledgment: "This is impressive but also concerning"
-- Add reactions: "Let that sink in"
-- Add specificity: "there's something unsettling about..."
+- Word the writer's own judgments more openly, in the first person if the profile allows it
+- Add an opinion or a reaction where the profile asks for one and the content supports it
+- Leave mixed feelings and open questions visible
+- Do not invent experiences, events or feelings about them
 
 **Decreasing personality (toward 0.0):**
-- Remove opinion markers
-- Use neutral reporting
-- Remove reactions
-- State facts without commentary
+- Tone down reactions and side remarks
+- Report neutrally, but keep the writer's conclusions
 
 ### Pronoun Balancing
 
 **Target ratio from profile:**
 - Count current you/we occurrences
 - Calculate current ratio
-- Adjust sentences to match target ratio
+- Adjust sentences to match target ratio, with "we" only if the profile allows first person
 - Ensure natural flow after adjustment
 
 ### Sentence Rhythm
 
 **Mix short sentences:**
-- Identify long sequences without short punches
-- Insert emphasis sentences: "That matters."
-- Break up monotonous rhythm
+- Find long stretches of sentences with the same length
+- Split a sentence where a thought ends. Do not insert emphasis sentences that say nothing new
 
 **Vary length:**
 - Calculate sentence lengths
@@ -675,9 +676,9 @@ When content-generator skill is active:
 
 Voice profiles work WITH copyedit configuration:
 - Copyedit rules are mandatory (style, grammar, patterns)
-- Voice profiles add personality ON TOP of clean writing
+- Voice profiles shape clean writing, they do not replace its rules
 - Both are enforced during content generation
 
 ---
 
-**Remember:** Voice profiles add the human element that makes technical writing engaging. Clean writing without personality reads like AI; personality without clean writing reads like slop. Both are essential.
+**Remember:** A voice profile keeps the writing consistent across documents. Plain, neutral writing is fine without one.

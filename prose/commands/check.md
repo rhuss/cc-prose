@@ -25,8 +25,8 @@ Validate content for AI patterns, style compliance, and voice consistency before
 This command invokes the **pre-validator** skill to perform comprehensive validation:
 
 ### AI Pattern Scan
-- Check all 24 humanizer categories (content, language, style, communication, filler/hedging)
-- Flag CRITICAL, HIGH, MEDIUM, and LOW severity patterns
+- Check every entry of the shared pattern catalog (`knowledge-base/patterns.md`)
+- Assign CRITICAL, HIGH, MEDIUM, or LOW severity by the rule in the catalog
 
 Read `docs/harnesses.md` and use the configuration source map before loading global/project rules.
 
@@ -56,7 +56,7 @@ Read `docs/harnesses.md` and use the configuration source map before loading glo
 
 ### Voice Consistency
 - Matches selected voice profile (if configured)
-- Consistent formality and personality
+- For an auto-detected voice, formality and rhythm only
 
 ### Report Format
 

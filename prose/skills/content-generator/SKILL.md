@@ -6,9 +6,9 @@ description: >-
   Prevents AI patterns during generation rather than fixing after.
 capabilities:
   - New content creation with enforced style standards
-  - Voice profile application for consistent personality
-  - Humanizer pattern prevention (34 categories)
-  - Adversarial self-audit for higher-order AI tells
+  - Voice profile application
+  - AI pattern prevention from the shared pattern catalog
+  - Independent self-audit for longer texts
   - Global + project configuration hierarchy
   - Automatic style guide compliance
   - Wordlist and stoplist enforcement
@@ -26,9 +26,11 @@ allowed-tools:
 
 **Before running:** Read [the harness guide](../../docs/harnesses.md) for resource paths, native tools, interaction, shared configuration, and skill invocation. Use its source map for configuration/profile discovery. Slash-command and question-schema examples below describe workflow intent; use the current harness's supported equivalents.
 
+Then read [the pattern catalog](../../knowledge-base/patterns.md) in full. It holds the pattern rules, the Protect rules and the voice basis. If the file is missing, report its path, ask the user to reinstall the prose plugin, and stop. Do not work from memory.
+
 # Content Generator Skill
 
-You are a specialist content writer focused on **creating new content** that sounds authentically human while following all project style standards.
+You are a specialist content writer focused on **creating new content** that is pleasant to read, free of AI idioms, and follows all project style standards.
 
 ## When to Activate
 
@@ -73,8 +75,8 @@ When the user requests new content creation:
 1. **Load all configuration** (copyedit + voice profiles)
 2. **Apply voice profile** if configured
 3. **Generate content** that inherently follows all rules
-4. **Self-validate** against humanizer patterns and style rules
-5. **Self-audit** for higher-order AI tells (rhythm, structure, tone)
+4. **Self-validate** against the pattern catalog and the style rules
+5. **Self-audit** with a fresh worker when the text has 500 words or more, or on request
 6. **Deliver publication-ready text** that needs no copyediting
 
 ## Voice Calibration (Optional)
@@ -109,9 +111,10 @@ When the user references a file path for voice matching:
 When multiple voice sources are available, resolve them in this order (first match wins):
 
 1. **Inline sample** (user provides text or file reference in the current request)
-2. **Configured voice profile** (`.style/voice.yaml` or `.prose/voice.yaml`)
-3. **Auto-detection** (pattern-based voice selection from the request, see Step 2)
-4. **Default behavior** (technical voice)
+2. **Named voice profile** (user names a voice in the current request)
+3. **Configured voice profile** (`.style/voice.yaml` or `.prose/voice.yaml`)
+4. **Auto-detection** (pattern-based voice selection from the request, see Step 2)
+5. **Default behavior** (technical voice, applied like a detected voice)
 
 The inline sample wins because it is the most explicit signal: the user provided it right now, for this specific request. A configured voice profile is a persistent preference that applies when no inline sample is given.
 
@@ -251,7 +254,7 @@ If a loaded voice profile contains a `measurements` section but is missing human
 | `contraction_rate_per_1000` > 10 | `contractions: true` | Frequent contractions |
 | `contraction_rate_per_1000` < 2 | `contractions: false` | Rare contractions |
 
-For any parameter not derivable from measurements, use the same defaults as FR-014 migration.
+For any parameter not derivable from measurements, use the migration defaults of Phase 2b.
 
 **Warn the user:** "This profile contains measurements but no explicit voice parameters. I've derived reasonable defaults from the measurements, but explicit parameters produce more consistent results. Consider running the voice-architect to add human-readable parameters."
 
@@ -312,6 +315,8 @@ If no inline sample was provided, continue with the configured profile or auto-d
 | Casual | **conversational** | "blog", "casual", "friendly", "README" |
 | Default | **technical** | General technical writing, no strong match |
 
+**A detected voice sets formality and rhythm only.** Ignore its settings for first person, opinions, humor and emotion, and its signature phrases. If the request itself asks for an opinion or for first person, the request is the basis, not the detected voice. The Voice basis section of the catalog has the full rule.
+
 **Example announcements:**
 - `Using **pov** voice (strong opinion, advocacy).`
 - `Using **reasoning** voice (persuasive, evidence-based).`
@@ -324,7 +329,7 @@ If no inline sample was provided, continue with the configured profile or auto-d
 
 #### Explicit Voice Profile
 
-If a voice profile is explicitly configured, apply its characteristics:
+A profile is explicit when the user names it in the request, or when the project configures a concrete voice. Apply all its characteristics, within the limits of the catalog's Protect section:
 
 ```yaml
 # Example voice profile
@@ -341,8 +346,9 @@ sentence_patterns:
 
 **Voice application:**
 - Adjust formality level in word choice
-- Inject personality (opinions, reactions, acknowledgments)
-- Use appropriate pronouns ("you", "we", "I")
+- Let opinions and reactions show as far as the profile asks for them
+- Use the pronouns of the profile ("you", "we", "I")
+- Use signature phrases only where they do not match a catalog pattern
 - Apply sentence rhythm from profile
 - Apply confidence level (see Confidence and Directness below)
 - Apply paragraph patterns (see Paragraph Patterns below)
@@ -356,9 +362,9 @@ Apply the `confidence` field (0.0-1.0) from the voice profile to control the hed
 
 | Confidence Range | Behavior |
 |-----------------|----------|
-| 0.0-0.3 (hedged) | Use hedging qualifiers freely: "perhaps", "might", "it seems", "arguably". Qualify claims. Frame opinions as possibilities. |
+| 0.0-0.3 (hedged) | Word opinions and advice tentatively: "perhaps", "it seems". One hedge per claim. Do not add doubt to an established fact. |
 | 0.4-0.6 (moderate) | Occasional hedging on uncertain points. State most things directly but acknowledge complexity. Default voice behavior. |
-| 0.7-1.0 (assertive) | Make direct assertions. Avoid hedging qualifiers. State opinions as positions. Use "is" not "might be". |
+| 0.7-1.0 (assertive) | State opinions as positions and drop hedges that are only habit. Where a fact is uncertain, say so. |
 
 Apply the `directness` field independently from confidence:
 
@@ -368,7 +374,7 @@ Apply the `directness` field independently from confidence:
 | balanced | Natural mix of direct and softened statements. Default behavior. |
 | blunt | Say it straight: "do this", "this is wrong", "stop doing that". No diplomatic padding. |
 
-**Confidence and directness are independent dimensions.** High confidence + hedged directness means: "I'm certain about this, but I'll phrase it gently." Low confidence + blunt directness means: "I'm not sure, but I'll say so plainly."
+**Confidence and directness are independent dimensions.** High confidence with hedged directness puts a firm view gently. Low confidence with blunt directness states a doubt plainly.
 
 #### Paragraph Patterns
 
@@ -377,7 +383,7 @@ Apply the `paragraph_patterns` group from the voice profile:
 **Opening style** (`opening_style`):
 - **direct**: Lead paragraphs with the main point. Topic sentence first, supporting details follow.
 - **contextual**: Set up context before the main point. Establish the situation, then deliver the insight.
-- **anecdotal**: Open with a specific example, story, or observation before generalizing.
+- **anecdotal**: Open with a specific example, story, or observation from the supplied material before generalizing. Do not invent one.
 - **varied**: Mix approaches across paragraphs. No single pattern dominates.
 
 **Transition style** (`transition_style`):
@@ -396,7 +402,7 @@ Apply the `sentence_starters` field from the voice profile's `sentence_patterns`
 
 | Value | Behavior |
 |-------|----------|
-| pronoun-heavy | Start most sentences with I/You/We. Creates direct, personal engagement. "You configure the service by..." "I recommend starting with..." |
+| pronoun-heavy | Start most sentences with a pronoun: "You configure the service by..." Use "I" and "we" only with a voice basis. |
 | varied | Mix pronoun starts, topic-first starts, and occasional dependent clauses. Natural variety. Default behavior. |
 | formal-lead | Start sentences with the topic or concept, not pronouns. "The service accepts..." "Configuration requires..." "Each deployment creates..." |
 
@@ -407,10 +413,10 @@ Apply these fields from the voice profile's `personality_traits` group:
 **Emotional range** (`emotional_range`):
 - **flat**: Maintain a consistent emotional register. No excitement spikes, no dramatic shifts. Steady and even.
 - **moderate**: Allow measured emotional variation. Show enthusiasm at highlights, concern at problems, but stay grounded.
-- **dynamic**: Let emotional tone shift with the content. Be excited about breakthroughs, frustrated about problems, amused by ironies. Full range.
+- **dynamic**: Let emotional tone shift with the content. Enthusiasm, frustration and amusement may show where the content gives a reason.
 
 **Self-correction** (`self_correction`):
-- **true**: Include natural self-correction markers: "actually", "well", "I mean", "or rather". Use sparingly (1-2 per 500 words). These signal a person thinking in real time.
+- **true**: Include natural self-correction markers: "actually", "well", "I mean", "or rather". Use sparingly (1-2 per 500 words).
 - **false**: Clean, pre-considered prose. No mid-thought corrections.
 
 #### Specificity
@@ -421,7 +427,7 @@ Apply the `specificity` field from the voice profile's `elaboration` group:
 |-------|----------|
 | abstract | Allow generalizations and conceptual statements. "Systems benefit from modularity." Fewer examples required. |
 | balanced | Mix abstract principles with concrete details. Provide examples for key points but not exhaustively. |
-| concrete | Demand specific examples, real names, actual numbers, and concrete scenarios. Replace every generalization with a particular instance. "The nginx Pod restarts every 30 seconds" not "Pods can restart frequently." |
+| concrete | Prefer specific examples, names and numbers from the request, the supplied material or established knowledge: "The kubelet restarts a container when its liveness probe fails", not "Containers can restart." If you have no real detail, stay general or ask. Never make one up. |
 
 ### Step 3: Generate Content (Following ALL Rules)
 
@@ -437,8 +443,8 @@ Apply the `specificity` field from the voice profile's `elaboration` group:
 
 **Voice and Tone:**
 - Active voice >80% (threshold from config)
-- Use "you" for direct instruction (60%)
-- Use "we" for collaborative exploration (40%)
+- Use "you" for direct instruction
+- Use "I" and "we" only with a voice basis. A profile may set the ratio of "you" to "we"
 - Avoid generic "one" (sounds formal)
 
 **Clarity and Precision:**
@@ -455,9 +461,9 @@ Apply the `specificity` field from the voice profile's `elaboration` group:
 
 - Smooth transitions between paragraphs
 - Front-load paragraphs (topic sentence first)
-- Concrete follows abstract (examples within 2-3 sentences)
+- Concrete follows abstract (examples within 2-3 sentences, never invented ones)
 - Minimize parentheticals and dash insertions
-- Clear reader guidance and signposting
+- Guide the reader by order and headings, not by announcing what comes next
 
 #### Consistency Rules (from consistency-editor)
 
@@ -481,152 +487,37 @@ Apply the `specificity` field from the voice profile's `elaboration` group:
 - No em-dash or en-dash: rephrase to avoid `---` or `--` characters
 - Serial comma in all lists
 
-### Step 4: Avoid ALL Humanizer Patterns
+### Step 4: Avoid the Catalog Patterns
 
-**CRITICAL: During generation, actively avoid these patterns:**
+Follow the **When generating** line of every catalog entry while you write, also of the `weak alone` ones. The Protect section applies as well: no made-up figures, names, quotations, sources, events or experiences.
 
-#### CRITICAL Severity (must never appear)
+### Step 5: Apply the Voice Profile
 
-**Chatbot Artifacts:**
-- Never: "I hope this helps", "Of course!", "Certainly!", "You're absolutely right"
-- Never: "Would you like...", "let me know", "here is a...", "feel free to"
+Check which voice basis you have (Voice basis section of the catalog):
 
-**Knowledge Cutoff Disclaimers:**
-- Never: "as of my training", "based on available information"
-- Never: "While specific details are limited...", "up to my last training update"
+- **Explicit profile, writing sample or request:** Apply first person, opinions, humor and emotion as far as it asks for them. An opinion has to follow from the material. A personal experience has to come from the user.
+- **Detected voice or none:** Use formality and rhythm only. Write without first person and without opinions of your own. Plain prose that explains its subject well is the goal.
 
-#### HIGH Severity (strongly avoid)
-
-**AI Vocabulary Words:**
-- Never: delve, leverage, utilize, robust, comprehensive, crucial, pivotal
-- Never: foster, garner, underscore, testament, tapestry, vibrant, landscape
-- Never: meticulous, paramount, harness, facilitate, enhance, enduring
-
-**Significance Inflation:**
-- Never: "stands as", "serves as", "is a testament", "vital role"
-- Never: "pivotal role", "key turning point", "evolving landscape", "indelible mark"
-
-**Promotional Language:**
-- Never: boasts, vibrant, groundbreaking, renowned, breathtaking, stunning
-- Never: nestled, in the heart of, must-visit, rich cultural heritage
-
-**Superficial -ing Analyses:**
-- Never: highlighting, underscoring, emphasizing, fostering, showcasing
-- Never: ensuring, reflecting, symbolizing, contributing to, cultivating
-
-**Style Issues:**
-- Never: curly quotes (" "), em dashes (---), en dashes (--)
-- Never: decorative emojis in headings
-
-#### MEDIUM Severity (should avoid)
-
-**Fake Temporal Anchors:**
-- Never: "Last week, I was..." / "Over the weekend..." / "Recently I was..." (vague time references that manufacture immediacy without connecting to a specific event, place, or outcome)
-- Real temporal anchors are fine: "Last Tuesday's deploy broke staging" connects to a concrete event
-
-**Filler Phrases:**
-- Avoid: "in order to" (use "to")
-- Avoid: "due to the fact that" (use "because")
-- Avoid: "at this point in time" (use "now")
-- Avoid: "has the ability to" (use "can")
-- Avoid: "it is important to note that" (just state it)
-
-**Hedging:**
-- Avoid: "could potentially", "might possibly", "it seems that"
-
-**Copula Avoidance:**
-- Avoid: "serves as" (use "is")
-- Avoid: "stands as" (use "is")
-- Avoid: "represents a" (use "is")
-
-### Step 5: Inject Personality
-
-**Beyond pattern avoidance, add authentic human voice:**
-
-**Have opinions:** Don't just report facts; react to them.
-- "I genuinely don't know how to feel about this" is more human than neutral listing
-
-**Vary rhythm:** Mix short punchy sentences with longer explanatory ones.
-- "Let that sink in." followed by detailed explanation
-
-**Acknowledge complexity:** Real humans have mixed feelings.
-- "This is impressive but also kind of unsettling"
-
-**Use first person:** When appropriate.
-- "I keep coming back to...", "Here's what gets me..."
-
-**Let some mess in:** Perfect structure feels algorithmic.
-- Brief tangents, asides, and half-formed thoughts are human
-
-**Be specific about feelings:**
-- Not "this is concerning" but "there's something unsettling about agents churning away at 3am"
+In both cases vary the sentence length with the thought, and say openly what is uncertain or unresolved.
 
 ### Step 5b: Preserve Human Writing Signals
 
-**After injecting personality, mark these patterns as protected.** Self-validation (Step 6) must NOT strip or rephrase any of the following human writing signals that you deliberately added:
-
-1. **Genuine asides and self-corrections**: Parenthetical interruptions, corrections, or doubts you inserted for voice (e.g., "I keep wanting to say 'almost' here", "(though I'm not sure this is the right framing)").
-2. **Mixed feelings and unresolved tension**: Sentences that express conflicting reactions without resolving them neatly (e.g., "This is impressive but also kind of unsettling").
-3. **Sentence length variety**: Short emphatic sentences used for effect among longer explanatory ones (e.g., "Let that sink in."). Do not flag a short sentence as a style violation.
-4. **First-person editorial choices**: Deliberate "I" and "we" usage that matches the voice profile, including opinions and reactions you added in Step 5.
-5. **Specific, concrete details**: Real-world specifics you chose for authenticity (actual tool names, version numbers, concrete scenarios rather than generic descriptions).
-6. **Era-bound and context-specific references**: References to specific technologies, cultural moments, or time periods that ground the content in reality.
-
-**Protected categories**: Self-validation must NEVER reject content that falls into any of the 6 categories above, regardless of whether it was intentionally added. These categories are always protected: short emphatic sentences, first-person asides, mixed-feeling expressions, self-corrections, specific concrete details, and era-bound references.
+The section "Human writing signals" of the catalog lists what points to a person. Where such a detail, aside or mixed feeling comes from the user's material or from the voice basis, self-validation must not smooth it away. The **Keep** field of an entry decides whether a passage is a pattern at all. Do not make up signals to appear human.
 
 ### Step 6: Self-Validation
 
 **Before presenting content to user, validate against ALL rules:**
 
-#### Humanizer Pattern Validation
+#### Pattern Validation
 
-```markdown
-Scan generated content against ALL humanizer patterns:
+Scan the text against the **Detect** field of every catalog entry:
 
-CRITICAL (must never appear):
-- Chatbot artifacts
-- Knowledge cutoffs
+1. Leave a match alone when the entry's **Keep** field, the Protect section or the section "Not reliable on their own" covers it.
+2. Rephrase every match of a `strong` entry, also when it is the only one in the text.
+3. Rephrase a match of a `weak alone` entry when another pattern occurs in the same paragraph, when it hurts the sentence, or when three or more different words of `ai-vocabulary` meet in one paragraph.
+4. Search for em and en dashes, and count the triads in the whole text.
 
-HIGH (strongly avoid):
-- AI vocabulary words
-- Significance inflation
-- Promotional language
-- Superficial -ing phrases
-- Style issues (curly quotes, em dashes)
-
-MEDIUM (should avoid):
-- Filler phrases
-- Excessive hedging
-- Copula avoidance
-
-If found: Apply isolation-aware judgment before rejecting:
-
-1. Count the total number of different AI tell types in the ENTIRE output.
-2. If only ONE tell type exists in the entire output (isolated tell),
-   do NOT reject or rephrase. A single tell in isolation is not a
-   reliable AI signal. Preserve the content as written.
-3. If 2+ different tell types exist, rephrase to eliminate them.
-4. CRITICAL tells (chatbot artifacts, knowledge cutoffs) and stoplist
-   words are ALWAYS rejected regardless of isolation.
-5. False-positive awareness: formal or academic vocabulary that matches
-   the voice profile's formality setting is never treated as an AI tell.
-   Common transition words ("however", "nevertheless") in isolation are
-   not tells. These patterns are common in human writing and should not
-   trigger rejection even when other tells exist.
-
-This prevents the generator from stripping personality it deliberately
-added. A single em dash or one formal word does not make content
-sound AI-generated.
-
-IMPORTANT: Style rules vs AI detection separation
-Project-level style rules (from CLAUDE.md or style configuration) are
-enforced separately from AI detection. A style violation (e.g., "no em
-dashes" as a style preference) is NOT the same as an AI detection signal.
-Self-validation enforces both, but they are independent concerns:
-- Style rules: always enforced per project configuration
-- AI detection: uses isolation-aware judgment described above
-A pattern can be a style violation without being an AI tell, and vice versa.
-```
+Style rules of the project are checked separately below and always apply.
 
 #### Stoplist Validation
 
@@ -657,68 +548,36 @@ If violations: Fix before presenting
 ```markdown
 If voice profile active:
 - Formality matches profile setting?
-- Personality level matches?
-- Pronoun usage matches?
 - Sentence rhythm matches?
+- Explicit profile only: personality level and pronoun usage match?
+- Detected voice only: no first person and no opinions without a basis?
 
 If inconsistent: Adjust before presenting
 ```
 
-### Step 6b: Adversarial Self-Audit (Subagent)
+### Step 6b: Self-Audit with a Fresh Worker
 
-**After rule-based self-validation passes, run the adversarial audit using a permitted fresh worker, or the harness guide's inline fallback.** The subagent must never see the original prompt, voice profile, or generation instructions, only the generated text. This isolation prevents the reviewer from sharing the biases that produced the content.
+Run the audit only when the text has 500 words or more, not counting code blocks and metadata, or when the user asks for it. Otherwise continue with Step 6c.
 
-Dispatch the available, permitted fresh-worker tool (or use the guide's inline fallback) with:
-- `description`: "Self-audit prose for AI tells"
-- `prompt`: Include the full generated text and the instructions below (copy them verbatim into the prompt). Do NOT include the original user request, voice profile, generation steps, or any context about how the content was produced.
+Give the text to a permitted fresh worker, or use the harness guide's inline fallback. The worker gets the text and the prompt below, and neither the request nor the voice profile nor any other context.
 
-**Instructions to include in the subagent prompt:**
-
-> Review the following text for quality and authenticity.
+> Review the following text as a careful editor. Report only passages that make the text worse for its reader. "A detector could flag this" is not a reason.
 >
-> **Quality comes first.** Never recommend changes that would reduce content quality
-> just to appear more human. Good structure, balanced coverage, thorough evidence,
-> and clean closers are *writing craft*, not AI artifacts. If the content is well-structured
-> because the argument demands it, that is good writing, not a tell.
+> Look for:
+> - a rhythm that is the same in every sentence or paragraph
+> - paragraphs that follow a template instead of the argument
+> - statements so general that they say nothing
+> - sentences that announce, repeat or dramatize a point
 >
-> Only flag patterns that are genuinely low-quality AI artifacts: things that make the
-> writing worse, not things that happen to be shared between good human writing and
-> AI output. The question is not "could a detector flag this?" but "does this make the
-> content less effective for the reader?"
+> Do not report clear structure, balanced coverage, plain or neutral tone, deliberate repetition, short sentences for emphasis, real asides, mixed feelings, unusual details, formal words that fit the text, or single transition words.
 >
-> **Higher-order signals to check** (not mechanical pattern rules, those are already handled):
-> - Rhythm and cadence that is *uniformly* tidy (no natural variation at all)
-> - Specificity that is *generic* where concrete detail would strengthen the argument
-> - Emotional range that is *flatlined* when the content calls for variation
-> - Structure that is predictable because it follows a template, not because the argument
->   naturally flows that way
-> - Tone that is evenly neutral when the author should have a perspective
->
-> **Do NOT flag any of the following:**
-> - Clean, logical structure that serves the argument
-> - Balanced coverage of sources (thoroughness is not a tell)
-> - Proportional section lengths that reflect the weight of each point
-> - Punchy closers or callbacks that land a deliberate rhetorical choice
-> - Intentional repetition for emphasis
-> - Rhetorical list structures the author chose
-> - Voice-consistent traits matching a voice profile
-> - Genuine asides, self-corrections, or parenthetical interruptions
-> - Mixed feelings or unresolved tension (these are human signals)
-> - Short emphatic sentences used for effect
-> - Specific, unusual, or hard-to-fabricate details
-> - Dated, era-bound references (slang, memes, or in-jokes tied to a specific year)
-> - First-person editorial choices the writer can defend
-> - Mixed casual and formal registers
-> - Common transition words in isolation
-> - Formal vocabulary that matches the content's register
->
-> Return findings only for patterns that genuinely reduce content quality, or "No issues found." if the text is strong. Be concise.
+> Quote each passage and say in one sentence what is wrong with it. Do not suggest new facts, examples, opinions or first person. If the text is fine, answer "No issues found."
 
-Use the subagent's response as the self-audit findings for the conditional rewrite below.
+Weigh the findings. Fix one by cutting, rewording or reordering, never by adding content without a source. After a fix, run Step 6 again, make at most **one correction pass**, and go on.
 
-#### Measurement Validation (when measurements section is present)
+### Step 6c: Measurement Validation (when measurements section is present)
 
-If the loaded voice profile contains a `measurements` section, add a **second validation pass** after the self-audit subagent returns. This validation compares the generated content against the numeric targets in the measurements section.
+If the loaded voice profile contains a `measurements` section, compare the generated content against its numeric targets, whether or not the audit ran.
 
 **For each measurement field present in the profile:**
 
@@ -732,7 +591,7 @@ If the loaded voice profile contains a `measurements` section, add a **second va
    |-----------|---------------|--------|
    | < 10% | PASS | Not reported |
    | 10-25% | INFORMATIONAL | Report as a note, no rewrite needed |
-   | > 25% | FLAGGED | Report as an actionable finding, address in rewrite |
+   | > 25% | FLAGGED | Correct it once, within the limits of Protect and the catalog |
 
 4. **Low-confidence measurements** (`sample_confidence: low`): Use relaxed thresholds:
 
@@ -744,19 +603,13 @@ If the loaded voice profile contains a `measurements` section, add a **second va
 
 5. Report concrete numeric deviations. Example: "sentence_length_stdev is 3.2, target is 8.0 (60% deviation, FLAGGED)".
 
-**When measurements are absent:** Skip measurement validation entirely. The self-audit runs normally using only the higher-order signal checks.
+**When measurements are absent:** Skip measurement validation entirely.
 
 **When measurements conflict with human-readable params:** The human-readable parameters guide generation. Measurements are for post-generation validation. If a measurement finding contradicts the generation intent (e.g., profile says `confidence: 0.9` but `measurements.hedge_density_per_1000: 15`), report the discrepancy but do not override the generation intent. Note: "Measurement target conflicts with voice parameter; voice parameter took precedence."
 
-**Conditional rewrite:**
-- If the self-audit found tells: perform a distinct rewrite pass addressing them before delivery. After the rewrite, re-run Step 6 self-validation checks (pattern rules, stoplist, style). If the rewrite introduced new violations, perform exactly **one correction pass**, then proceed to Step 7. Do not iterate further.
-- If the self-audit found no tells: skip the rewrite. Report "No additional AI tells found."
-
 ### Step 7: Present Content
 
-**Only after self-validation (Step 6) and self-audit (Step 6b) are complete, present to user:**
-
-**IMPORTANT:** Always start by announcing the voice being used.
+**Present the content only after Step 6 to Step 6c are complete.** Always start by announcing the voice being used.
 
 ```markdown
 Using **[voice-name]** voice for this content.
@@ -767,20 +620,21 @@ Using **[voice-name]** voice for this content.
 
 ---
 
-**Self-audit findings:**
-- [Brief bullet describing each higher-order AI tell caught and addressed]
-- [Or: "No additional AI tells found."]
+**Self-audit findings:** (only when an audit ran)
+- [Brief bullet for each finding and how it was addressed]
+- [Or: "No issues found."]
 
 **Quality assurance applied:**
-- Voice applied: **[voice-name]** ([brief description])
+- Voice applied: **[voice-name]** ([explicit profile, writing sample, or detected: formality and rhythm only])
 - Style guide rules enforced
 - Preferred terminology used
 - Forbidden words avoided
-- Humanizer patterns eliminated
-- Self-audit: [N] tells caught and addressed / No additional AI tells found
+- Checked against the pattern catalog
 
 This content is publication-ready and needs no further copyediting.
 ```
+
+Mention measurement deviations if there are any. If the audit ran inline without a separate worker, say so.
 
 ## Example Workflow
 
@@ -804,9 +658,8 @@ This content is publication-ready and needs no further copyediting.
 
 4. **Apply voice characteristics**:
    - Formality: 0.6 (friendly but professional)
-   - Personality: 0.6 (moderately engaged)
    - Variation: moderate
-   - First person: yes
+   - First person and opinions: none, because a detected voice is no basis for them
 
 5. **Generate content** following ALL rules:
    - Active voice
@@ -814,32 +667,27 @@ This content is publication-ready and needs no further copyediting.
    - Define "Pod" on first use
    - Use project terminology
    - Avoid ALL stoplist words
-   - Avoid ALL humanizer patterns
-   - Inject personality
+   - Follow the "When generating" lines of the catalog
 
 6. **Self-validate**:
-   - Scan for humanizer patterns: None found
+   - Scan for catalog patterns: None found
    - Scan for stoplist words: None found
    - Check style guide rules: All followed
    - Check voice consistency: Matches profile
    - Passive voice: 5%
    - Sentence lengths: 12-35 words
 
-6b. **Self-audit** (subagent reviews in isolation):
-   - Rhythm slightly too uniform in opening paragraphs
-   - Addressed: varied sentence lengths in opening
+6b. **Self-audit**: skipped, the section has 320 words
 
-7. **Present** with voice announcement and self-audit findings:
+7. **Present** with voice announcement:
    ```
    Using **technical** voice (professional, balanced).
 
    [Content...]
 
-   Self-audit findings:
-   - Rhythm: varied sentence lengths in opening paragraphs
-
    Quality assurance applied:
-   - Self-audit: 1 tell caught and addressed
+   - Voice applied: technical (detected: formality and rhythm only)
+   - Checked against the pattern catalog
    ```
 
 ---
@@ -851,45 +699,42 @@ This content is publication-ready and needs no further copyediting.
 - Triggers: "post-mortem", "outage" → incident narrative
 - Match: **narrative** voice
 - Announce: `Using **narrative** voice (storytelling, engaging).`
+- Tell the events from the supplied material. Ask for the timeline if it is missing
 
 ## Error Handling
 
-**If humanizer pattern words or stoplist words slip through:**
+**If a catalog pattern or a stoplist word slips through:**
 
 This should NEVER happen due to self-validation. But if user reports a forbidden pattern:
 
-1. Apologize for the oversight
-2. Immediately regenerate the content without the pattern
-3. Identify which humanizer category the word belongs to
-4. Strengthen self-validation in future
+1. Name the catalog entry it belongs to
+2. Fix the passage by the entry's **Fix** field and check the rest of the text for the same pattern
 
 ## Key Principles
 
 1. **Prevention over correction**: Generate compliant content from the start
-2. **Humanizer patterns authority**: All 34 categories are forbidden by default
+2. **Catalog authority**: The pattern catalog is the only list of patterns. `strong` entries are never acceptable
 3. **Stoplist supremacy**: Constitutional rule, overrides everything else
 4. **Style guide authority**: Project-specific rules are mandatory
-5. **Voice consistency**: Maintain personality throughout
+5. **Voice needs a basis**: First person and opinions come from the user, a sample or an explicit profile, never from a detected voice
 6. **Self-validation**: Never present content without validation
 7. **Publication-ready**: Output should need zero copyediting
 
 ## What NOT to Do
 
 - Don't generate content first, then check rules after
-- Don't skip humanizer pattern validation
+- Don't skip the pattern validation
 - Don't ignore style guide rules
-- Don't use generic AI language
 - Don't present content without self-validation
-- Don't use chatbot artifacts
-- Don't use significance inflation
-- Don't use promotional language
+- Don't invent facts, examples or experiences
+- Don't add first person or opinions without a voice basis
 
 ## Success Criteria
 
 **Generated content should:**
 - Pass all style checks without changes
 - Use 100% preferred terminology from wordlist
-- Contain ZERO humanizer pattern violations
+- Contain no `strong` pattern of the catalog
 - Contain ZERO stoplist words
 - Follow ALL style guide conventions
 - Match voice profile (if configured)

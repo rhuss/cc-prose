@@ -204,5 +204,79 @@ class HumanizerTests(unittest.TestCase):
         self.assertLessEqual(lines, 881)
 
 
+class OtherSkillsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        def read(path):
+            return (ROOT / 'prose' / path).read_text(encoding='utf-8')
+        cls.validator = read('skills/pre-validator/SKILL.md')
+        cls.generator = read('skills/content-generator/SKILL.md')
+        cls.architect = read('skills/voice-architect/SKILL.md')
+        cls.autodetect = read('knowledge-base/voice-autodetect.md')
+        cls.commands = {name: read(f'commands/{name}.md') for name in ('write', 'check', 'rewrite')}
+
+    @staticmethod
+    def part(text, start, end):
+        return text[text.index(start):text.index(end, text.index(start) + 1)]
+
+    def test_skills_use_the_catalog_only(self):
+        for text in (self.validator, self.generator):
+            self.assertIn(CATALOG_LINK, text)
+            self.assertRegex(text, r'(?i)reinstall')
+            for word in ('delve', 'tapestry', 'breathtaking', 'nestled', 'indelible', 'due to the fact that',
+                         'AI Vocabulary Words', 'Significance Inflation', 'False-Positive List'):
+                self.assertNotIn(word, text)
+
+    def test_no_category_counts(self):
+        for text in (self.validator, self.generator, *self.commands.values()):
+            self.assertNotRegex(text, r'\b(?:24|33|34)\b[^\n]{0,20}(?:categor|pattern)')
+            self.assertNotRegex(text, r'\(\d+ categories\)')
+
+    def test_validator_severity(self):
+        phase = self.part(self.validator, '### Phase 1', '### Phase 2')
+        for text in ('Severity', '`strong`', '`weak alone`', 'HIGH', 'MEDIUM', 'LOW', 'CRITICAL', 'three or more',
+                     'counts once', '**Keep**', 'Human writing signals'):
+            self.assertIn(text, phase)
+        for text in ('Isolation-Aware', 'Cluster', 'default severity'):
+            self.assertNotIn(text, self.validator)
+
+    def test_validator_keeps_phases_report_and_scoring(self):
+        for number, name in enumerate(('AI Pattern Scan', 'Stoplist Word Check', 'Style Compliance', 'Flow Quality',
+                                       'Consistency Check', 'Voice Consistency', 'Readability Metrics'), 1):
+            self.assertIn(f'### Phase {number}: {name}', self.validator)
+        self.assertIn('| AI Patterns | 25 | -5 per CRITICAL, -2 per HIGH, -1 per MEDIUM, -0 per LOW |', self.validator)
+        self.assertIn('## Human Writing Signals Detected', self.validator)
+
+    def test_validator_detected_voice(self):
+        phase = self.part(self.validator, '### Phase 6', '### Phase 7')
+        self.assertRegex(phase, r'(?i)auto-detected voice[^\n]*formality and rhythm only')
+
+    def test_generator_audit(self):
+        audit = self.part(self.generator, '### Step 6b', '### Step 6c')
+        self.assertIn('500 words', audit)
+        self.assertNotIn('evenly neutral', self.generator)
+        measurement = self.part(self.generator, '### Step 6c', '### Step 7')
+        self.assertIn('whether or not the audit ran', measurement)
+        self.assertNotIn('after the self-audit subagent returns', self.generator)
+        present = self.part(self.generator, '### Step 7', '## Example Workflow')
+        self.assertRegex(present, r'(?i)only when an audit ran')
+
+    def test_generator_has_no_personality_injection(self):
+        for text in ('Inject personality', 'Inject Personality', 'Let some mess in', 'Have opinions', 'genuinely',
+                     'Let that sink in', 'deliberately added', 'isolation-aware', 'isolated tell',
+                     'Demand specific examples', '(40%)', 'Use hedging qualifiers freely'):
+            self.assertNotIn(text, self.generator)
+        self.assertIn('Voice basis', self.generator)
+        self.assertRegex(self.generator, r'(?i)formality and rhythm only')
+
+    def test_voice_docs(self):
+        self.assertRegex(self.autodetect, r'(?i)formality and rhythm only')
+        self.assertIn('signature phrases', self.autodetect.lower())
+        self.assertRegex(self.architect, r'(?i)formality and rhythm only')
+        for text in ('Injecting personality', 'Personality Injection', 'Clean writing without personality reads like AI',
+                     'What gets me is', 'Let that sink in', "Here's the thing", 'That matters.'):
+            self.assertNotIn(text, self.architect)
+
+
 if __name__ == '__main__':
     unittest.main()

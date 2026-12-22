@@ -27,5 +27,6 @@
 - Entry headings match `^### ([a-z0-9-]+): (.+)$`. The heading level is used for nothing else.
 - Every field is one list item starting with the bold label. Continuation lines and nested examples are indented by two spaces.
 - Field order is fixed. The severity rule and the two CRITICAL slugs are listed under Severity.
+- "Not reliable on their own" merges the lists of the old humanizer and pre-validator, without the item on em dashes, which contradicts the dash rule.
 - "Voice basis" states FR-014 once. Skills link to it.
 - The groups are A to F as upstream, then `## L. Local patterns`.

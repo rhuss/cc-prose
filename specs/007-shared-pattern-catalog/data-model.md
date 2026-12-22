@@ -49,6 +49,8 @@
 | synonym-cycling | local | weak alone | 11 |
 | false-ranges | local | weak alone | 12 |
 
+One owner per phrase: scenes belong to `generic-scene` only and are excluded from `one-line-closers` and `inflated-significance`. "Honestly?", "Look", "Here's the thing" and one-word questions belong to `hook-openers` only and are excluded from `staged-run-up`. A passage counts once, for its best match.
+
 `generic-scene` sits in group C. Its Upstream field lists 2 and 13 because upstream handles it inside those patterns.
 
 ## Regression case (`annotations.yaml`, new fields)
@@ -61,6 +63,7 @@
 | verdict | `current`, `upstream`, `tie` or `none` |
 | expected_direction | list of short sentences |
 | upstream_check | upstream's own check, only for upstream cases |
+| expect_unchanged | `true` when the text has to come back as it is (upstream cases 1 and 4) |
 | allow | list of `first_person_singular`, `first_person_plural`, `dashes`, `numbers_added`, `numbers_dropped`, `quotes` |
 
 Existing fields (`expected_voice`, `ai_patterns_present`, `difficulty`, `personality_level`) stay valid. New cases fill `ai_patterns_present`, `difficulty` and `personality_level` where they make sense and leave out `expected_voice` when no voice is requested.

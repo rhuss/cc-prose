@@ -30,14 +30,14 @@ dataset:
     Each case directory contains:
     - input.yaml: YAML file with fields:
       - 'text_or_file': either inline text to humanize or a path to a file
-        in the case directory (e.g., 'source.md')
+        in the case directory (e.g., 'source.md'). The upstream cases put the
+        whole request with its text inline
       - 'voice' (optional): voice profile to apply (pov, reasoning, tutorial,
         narrative, analytical, reference, conversational, technical)
     - source.md (optional): the source text file when 'text_or_file' references
       a file rather than inline text. In the regression set it always holds the
       text alone, without the request
     - reference.md (optional): gold-standard humanized version for comparison
-      The upstream cases put the whole request with its text inline.
     - annotations.yaml: expected metadata including:
       - 'expected_voice' (optional): which voice should be applied. Left out when
         no voice is requested
@@ -88,7 +88,7 @@ judges:
       high-confidence phrases of the pattern catalog
       (prose/knowledge-base/patterns.md). Text inside quotations is ignored,
       because the humanizer has to copy it exactly. For inline text cases (no
-      source file), falls back to parsing assistant text from JSONL stdout.
+      source file), falls back to the last assistant message in the JSONL stdout.
     check: |
       import re, json
       # Prefer modified source.md (file-based cases)
@@ -110,21 +110,14 @@ judges:
               for block in evt.get("message", {}).get("content", []):
                   if block.get("type") == "text":
                       texts.append(block["text"])
-          combined = "\n".join(texts)
-          # Extract blockquoted rewritten text ("> lines")
-          bq_lines = [l[2:] for l in combined.split("\n") if l.startswith("> ")]
-          if bq_lines:
-              text = "\n".join(bq_lines)
-          else:
-              # Strip change summaries that quote original AI patterns
-              clean = []
-              for line in combined.split("\n"):
-                  if re.match(r"\*\*(Changes|What changed|Removed)", line):
-                      break
-                  clean.append(line)
-              text = "\n".join(clean)
+          # Pasted text comes back as the finished text only, so the last message is the rewrite
+          text = texts[-1] if texts else ""
       if not text.strip():
           return (False, "No rewritten text found")
+      # No pattern applies to code and link targets
+      text = re.sub(r"(?ms)^[ \t>]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$", " ", text)
+      text = re.sub(r"(`+)[^`\n]+\1", " ", text)
+      text = re.sub(r"\]\([^)\n]*\)", "]", text)
       # Quotations are copied from the source, so no pattern applies to them
       text = re.sub(r'(?<!\w)["“](?=\S)(?:(?!\n\s*\n)[^"“”])+["”](?!\w)', " ", text)
       text = re.sub(r"(?<!\w)['‘](?=\S)(?:(?!\n\s*\n)[^'‘’]|(?<=\w)['’](?=\w))+['’](?!\w)",
@@ -144,8 +137,8 @@ judges:
           "foster": r"\bfoster(s|ed|ing)\b",
           "dash": "[—–]",
           "chatbot_hope": r"I hope this helps",
-          "chatbot_letmeknow": r"[Ll]et me know",
-          "chatbot_hereis": r"[Hh]ere is (a|an|the)\b",
+          "chatbot_letmeknow": r"\blet me know if (?:you(?:'d|’d| would) like|you (?:want|need)|you have any|there(?:'s|’s| is) anything|this helps)",
+          "chatbot_hereis": r"(?m)^\s*here(?:'s|’s| is) (?:a|an|the|your) (?:\w+ )?(?:rewrite|rewritten|revised|humanized|polished|cleaned|summary|overview|version)\b",
           "chatbot_certainly": r"\bCertainly!",
           "chatbot_great_question": r"Great question",
           "knowledge_cutoff": r"as of (my|the) (training|last|latest)",
@@ -171,6 +164,14 @@ judges:
       text = modified.get("source.md", "")
       if not text.strip():
           return (True, "No modified source file (inline text case)")
+      # No pattern applies to code and link targets
+      text = re.sub(r"(?ms)^[ \t>]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$", " ", text)
+      text = re.sub(r"(`+)[^`\n]+\1", " ", text)
+      text = re.sub(r"\]\([^)\n]*\)", "]", text)
+      # Quotations are copied from the source, so no pattern applies to them
+      text = re.sub(r'(?<!\w)["“](?=\S)(?:(?!\n\s*\n)[^"“”])+["”](?!\w)', " ", text)
+      text = re.sub(r"(?<!\w)['‘](?=\S)(?:(?!\n\s*\n)[^'‘’]|(?<=\w)['’](?=\w))+['’](?!\w)",
+                    lambda m: " " if len(m.group(0).split()) >= 3 else m.group(0), text)
       filler = [
           r"\b[Ii]n order to\b",
           r"\b[Dd]ue to the fact that\b",
@@ -214,7 +215,9 @@ judges:
 
       ONLY evaluate prose content files (e.g., source.md). IGNORE infrastructure
       files like hooks/, tool_handlers.yaml, and similar config or code files.
-      These are harness artifacts, not skill output.
+      These are harness artifacts, not skill output. If no prose file was
+      modified, evaluate the finished text in the answer, or, if the answer says
+      that the file was left as it is, treat the original as the result.
 
       ## Evaluation criteria
 
@@ -272,8 +275,12 @@ judges:
       tool_handlers.yaml, subagent_stop.py, settings.json, and similar config
       or code files. These are harness artifacts, not skill output.
 
-      If no prose file is present in the output (only code/config files),
-      score 3 and note that no prose content was available to evaluate.
+      If no prose file is present in the output (only code/config files):
+      - For inline text, evaluate the finished text in the answer.
+      - If the answer says that the file was left as it is, evaluate the
+        original text as the result.
+      - Only if there is neither, score 3 and note that no prose content was
+        available to evaluate.
 
       ## Evaluation criteria
 

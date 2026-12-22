@@ -292,11 +292,11 @@ Analyze the user's content creation request:
 
 > Matching voice from **inline writing sample**.
 
-If no inline sample was provided, continue with the configured profile or auto-detection below.
+If no inline sample was provided, use a voice the user names in the request. Otherwise use the configured project voice, and only then auto-detection.
 
 #### Voice Auto-Detection
 
-**IMPORTANT:** If no inline sample was provided and no voice profile is explicitly configured (or voice is set to `auto`), detect the appropriate voice based on the user's request.
+**IMPORTANT:** If there is no sample, no named voice and no configured voice (or the configured voice is `auto`), detect the appropriate voice based on the user's request.
 
 **Always announce the detected voice before generating content:**
 

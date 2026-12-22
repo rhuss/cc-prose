@@ -129,7 +129,6 @@ Check against style-editor rules:
 
 **Voice:**
 - [ ] Active voice >80%
-- [ ] Appropriate you/we balance
 
 **Clarity:**
 - [ ] Technical terms defined on first use
@@ -169,9 +168,7 @@ Check against flow-editor rules:
 - [ ] Examples introduced before presented
 
 **Reader Guidance:**
-- [ ] Clear signposting
-- [ ] Previews before complex sections
-- [ ] Summaries after detailed sections
+- [ ] Order and headings guide the reader
 
 **Parentheticals:**
 - [ ] Minimal parenthetical insertions
@@ -225,13 +222,13 @@ If no voice profile is explicitly set, detect the most appropriate voice based o
 
 For an auto-detected voice, check formality and rhythm only: formality level, contractions, sentence length variation, short sentences and paragraph length. Skip every other item below. Missing opinions, humor, emotion or first person are not a mismatch, because a detected voice is no basis for them.
 
-For an explicit profile (named by the user, or configured for the project with a concrete voice), check all items:
+For an explicit profile (named by the user, or configured for the project with a concrete voice), check all items. A profile named in the request comes before the configured one.
 
 **Characteristics:**
 - [ ] Formality level matches profile
 - [ ] Personality level matches profile
 - [ ] Confidence level matches profile (hedging frequency appropriate for confidence value)
-- [ ] Pronoun usage matches profile
+- [ ] Pronoun usage matches profile (the "you" to "we" ratio only if the profile sets one and allows first person)
 - [ ] Contractions match profile setting
 
 **Sentence Patterns:**
@@ -401,7 +398,7 @@ Calculate and report:
 |----------------|--------|--------|--------|
 | Formality | 0.6 | 0.58 | PASS |
 | Personality | 0.7 | 0.65 | PASS |
-| You/We Ratio | 60/40 | 55/45 | PASS |
+| You/We Ratio (only if the profile sets one) | 60/40 | 55/45 | PASS |
 | Contractions | Yes | 85% used | PASS |
 
 ---
@@ -438,6 +435,13 @@ Would you like me to:
 | Flow Quality | 20 | -4 per issue (capped at 0) |
 | Consistency | 15 | -3 per problem (capped at 0) |
 | Voice | 15 | -5 per major mismatch, -2 per minor |
+
+**Never take points off, in any category, for:**
+- Missing "we", or an uneven balance of "you" and "we". The balance counts only under Voice, and only with an explicit voice profile that sets a ratio and allows first person.
+- Missing signposts, previews or announcements of what comes next.
+- A missing summary.
+
+The last two count only when the user or the project's style rules ask for them. The content-generator leaves these things out on purpose. Do not suggest adding them either.
 
 **Recommendation Thresholds:**
 - **PASS**: Score >= 85 AND zero CRITICAL issues

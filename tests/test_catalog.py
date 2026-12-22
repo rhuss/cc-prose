@@ -286,6 +286,41 @@ class OtherSkillsTests(unittest.TestCase):
         phase = self.part(self.validator, '### Phase 6', '### Phase 7')
         self.assertRegex(phase, r'(?i)auto-detected voice[^\n]*formality and rhythm only')
 
+    def test_validator_does_not_score_what_the_generator_avoids(self):
+        # The generator side of the rule. If it changes, the validator has to follow.
+        self.assertIn('Use "I" and "we" only with a voice basis', self.generator)
+        self.assertIn('not by announcing what comes next', self.generator)
+
+        for item in ('you/we balance', 'Clear signposting', 'Previews before complex sections',
+                     'Summaries after detailed sections'):
+            self.assertNotIn(item, self.validator)
+        self.assertIn('- [ ] Order and headings guide the reader', self.part(self.validator, '### Phase 4', '### Phase 5'))
+
+        scoring = self.part(self.validator, '## Scoring Algorithm', '## Integration')
+        self.assertRegex(scoring, r'(?m)^\*\*Never take points off, in any category, for:\*\*$')
+        for rule in (r'- Missing "we", or an uneven balance of "you" and "we"\. .*only.*explicit voice profile',
+                     r'- Missing signposts, previews or announcements',
+                     r'- A missing summary'):
+            self.assertRegex(scoring, r'(?m)^' + rule)
+        self.assertRegex(scoring, r'(?m)^The last two count only when the user or the project\'s style rules ask for them\.')
+
+    def test_validator_pronoun_ratio_needs_a_profile(self):
+        phase = self.part(self.validator, '### Phase 6', '### Phase 7')
+        self.assertRegex(phase, r'- \[ \] Pronoun usage matches profile \([^)]*sets one and allows first person\)')
+        self.assertRegex(self.validator, r'(?m)^\| You/We Ratio \(only if the profile sets one\) \|')
+
+    def test_named_voice_comes_before_the_project_voice(self):
+        humanizer = HUMANIZER.read_text(encoding='utf-8')
+        for text in (humanizer, self.generator):
+            order = [text.index(name) for name in ('1. **Inline sample**', '2. **Named voice profile**',
+                                                   '3. **Configured voice profile**')]
+            self.assertEqual(order, sorted(order))
+        step = self.part(self.generator, '### Step 2: Apply Voice Profile', '**Detection algorithm')
+        self.assertRegex(step, r'(?s)a voice the user names in the request.*configured project voice.*auto-detection')
+        self.assertRegex(step, r'no sample, no named voice and no configured voice')
+        self.assertIn('A profile named in the request comes before the configured one',
+                      self.part(self.validator, '### Phase 6', '### Phase 7'))
+
     def test_generator_audit(self):
         audit = self.part(self.generator, '### Step 6b', '### Step 6c')
         self.assertIn('only when the text has 500 words or more', audit)

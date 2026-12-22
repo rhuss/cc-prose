@@ -4,7 +4,7 @@
 
 Read from `raw.githubusercontent.com/blader/humanizer/772ddef` (`SKILL.md`, 408 lines; `tests/edits.md`; `LICENSE`, MIT, Siqi Chen). 26 patterns in groups A to F. The GitHub API and git access are blocked in the build environment, so the full commit id is unknown.
 
-- **Decision**: store `772ddef` as commit id and let comparisons accept a prefix.
+- **Decision**: comparisons accept a prefix. Update during implementation: `git ls-remote` works here and gave the full id `772ddef05eaca885ea74a24eb3ff56c96a200a3b`, which is stored now.
 - **Alternatives considered**: keep the old full id (wrong), leave the field empty (breaks the check script).
 
 ## Eval case format

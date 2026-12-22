@@ -318,8 +318,9 @@ class SyncReportTests(unittest.TestCase):
         report = (ROOT / 'docs/sync-reports/sync-2026-12-22.md').read_text(encoding='utf-8')
         rows = re.findall(r'(?m)^\| (\d+) \| [^|]+ \| `([a-z0-9-]+)`[^|]* \| ([^|]+) \|$', report)
         self.assertEqual([int(number) for number, _, _ in rows], list(range(1, 35)))
-        for number, slug, upstream in rows:
-            self.assertEqual(ENTRIES[slug][1], upstream, number)
+        # The report is history: later syncs may change an Upstream field, but slugs are stable.
+        for number, slug, _ in rows:
+            self.assertIn(slug, ENTRIES, number)
 
 
 if __name__ == '__main__':

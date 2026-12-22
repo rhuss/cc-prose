@@ -201,4 +201,4 @@ The maintainer learns that upstream released a new version. The update workflow 
 - Rewrites are not deterministic. One run per version is enough for the comparison, because the maintainer's blind read is the final judge.
 - The maintainer's upstream preferences from the blind comparison are recorded as directions, not as exact expected outputs.
 - Former categories that upstream dropped are kept only where an existing evaluation case covers them (filler phrases, synonym cycling and false ranges).
-- The full upstream commit id cannot be looked up in the build environment, only the abbreviated one (`772ddef`). The tracking file holds the abbreviated id, and comparisons accept it as a prefix.
+- The tracking file holds the full upstream commit id. Comparisons also accept an abbreviated one as a prefix.

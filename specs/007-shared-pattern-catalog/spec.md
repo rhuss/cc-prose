@@ -116,9 +116,9 @@ The maintainer learns that upstream released a new version. The update workflow 
 
 **Regression set**
 
-- **FR-001**: The evaluation set MUST gain the two published blog texts (T2, T3) and the 19 upstream test cases. The existing case format stays valid. New cases may add fields for origin, verdict, expected direction and exceptions. The **regression set** means these 21 public cases plus the three local ones. The 15 older cases are not part of it.
+- **FR-001**: The evaluation set MUST gain the two published blog texts (T2, T3) and the 19 upstream test cases. The existing case format stays valid. New cases may add fields for the request, origin, verdict, expected direction and exceptions. The check compares a rewrite with the source text only, never with the request. The **regression set** means these 21 public cases plus the three local ones. The 15 older cases are not part of it.
 - **FR-002**: Each new case MUST record its origin, the blind verdict (current, upstream, tie, or none) and the expected direction. The nine upstream cases without a verdict MUST say so and carry upstream's own check only.
-- **FR-003**: The three unpublished texts (T1, T4, T5) MUST NOT appear, whole or quoted, in any committed file, commit message, pull request text or report. They MUST live in a local folder that a committed ignore rule excludes, and the check MUST include them when the folder is present. The same holds for their rewrites. The blind comparison (SC-007) is handed over outside the repository.
+- **FR-003**: The three unpublished texts (T1, T4, T5) MUST NOT appear, whole or quoted, in any committed file, commit message, pull request text or report. They MUST live in a local folder that a committed ignore rule excludes, and the check MUST include them when the folder is present. The same holds for their rewrites. The only exception is the blind comparison (SC-007) with its key. It contains such texts and is handed over as local files outside the repository.
 - **FR-004**: Files taken from upstream (test cases and the stored copy) MUST be accompanied by upstream's MIT notice.
 - **FR-005**: A check MUST detect the following per rewrite. It MUST need nothing beyond a standard Python installation, and it MUST end with a failure status when a case fails or is missing.
   - Added first person, singular and plural separately, outside quotations.
@@ -160,7 +160,7 @@ The maintainer learns that upstream released a new version. The update workflow 
 **Upstream sync**
 
 - **FR-022**: The plugin repository MUST store an unmodified copy of the upstream 5.0.2 skill text (`prose/knowledge-base/upstream/humanizer-SKILL.md`) as the reference for the next comparison.
-- **FR-023**: The update workflow MUST compare new upstream text with the stored copy, report changes per upstream pattern with the affected catalog entries, propose edits for approval, and refresh the stored copy and tracking file only afterwards. Added, removed or renumbered upstream patterns are reported as unmapped. On a failed fetch or a missing stored copy it stops without writing. Dry-run writes nothing. The existing upstream check script MUST work with the new tracking file.
+- **FR-023**: The update workflow MUST compare new upstream text with the stored copy, report changes per upstream pattern with the affected catalog entries, propose edits for approval, and refresh the stored copy and tracking file only afterwards. Added, removed or renumbered upstream patterns are reported as unmapped. On a failed fetch, or when the tracking file exists but the stored copy is missing, it stops without writing. A missing tracking file still leads to the first-time baseline, which now stores the copy as well. Dry-run writes nothing. The existing upstream check script MUST work with the new tracking file.
 - **FR-024**: The tracking file MUST record the synced upstream commit and version. The list of local additions is replaced by the catalog's local entries and house rules.
 
 **Documentation**
@@ -184,7 +184,7 @@ The maintainer learns that upstream released a new version. The update workflow 
 - **SC-003**: Over the regression set, rewrites by the new humanizer have no added first person, no em or en dashes outside quotations, and no changed numbers or quotations, apart from the exceptions listed in the cases.
 - **SC-004**: The new humanizer has no more mechanical findings than the baseline on any single case.
 - **SC-005**: The upstream backups-and-keys case comes back unchanged.
-- **SC-006**: The leak test finds no unpublished text in the committed files.
+- **SC-006**: The leak test finds no unpublished text in the committed files and the commit messages of the branch.
 - **SC-007**: The maintainer receives a blind old-against-new comparison with a separate key and can judge it without any further preparation. This is also the check for invented content, which no script can find reliably.
 - **SC-008**: All existing automated tests that still describe intended behavior pass, and checks for the catalog structure are part of them.
 

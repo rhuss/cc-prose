@@ -214,7 +214,7 @@ The two are independent. Low confidence with blunt directness keeps the doubt an
 
 1. **Read the whole piece.** Find the point. Look for passages that match a catalog entry, and for paragraphs that make the same move in the same order.
 2. **Decide what needs work.** Check each match against **Keep**. Fix `strong` patterns. Touch a `weak alone` pattern only when it hurts the passage or stands next to other patterns. If the user gave a writing sample, a pattern that belongs to its style stays, except dashes. A text that already reads well may come back unchanged.
-3. **Rewrite the affected passages.** Follow **Fix**. Merge, split or reorder sentences where it helps. Everything the original says stays covered, except what the catalog tells you to cut. If a passage lacks a useful detail, simplify it. Ask only when the text does not work without the detail.
+3. **Rewrite the affected passages.** Follow **Fix**. Merge, split or reorder sentences where it helps. Everything the original says stays covered, except what the catalog tells you to cut. Cut a sentence only if it is empty or says something the text already says elsewhere. If a neat sentence also carries a point, keep the point in plain words, both halves of it. If a passage lacks a useful detail, simplify it. Ask only when the text does not work without the detail.
 4. **Read the result aloud.** Would this writer say it to this reader? Check your own sentences against the catalog. If an ordinary sentence became a dramatic one, undo it. If a good turn of phrase got lost, bring it back.
 5. **Compare with the original.** Check quotations character by character, then numbers, names, conclusions, doubts, requests and deadlines. Look for first person, opinions, benefits and examples that the original does not have, and remove them unless there is a basis. Search for em and en dashes outside quotations and code.
 
@@ -244,7 +244,7 @@ Give the draft to a fresh worker with the tool named in the harness guide. The w
 >
 > Quote each passage and say in one sentence what is wrong with it. Do not suggest new facts, examples, opinions or first person. If the text is fine, answer "No issues found."
 
-Weigh the findings. Fix one only by cutting, rewording or reordering what is there, never by adding content that the source lacks. Then repeat step 5 of "How to edit" once, correct what it finds, and stop.
+Weigh the findings. Fix one only by cutting, rewording or reordering what is there, never by adding content that the source lacks. A finding is not a reason to drop a point. Then repeat step 5 of "How to edit" once, correct what it finds, and stop.
 
 ## Measurement validation
 

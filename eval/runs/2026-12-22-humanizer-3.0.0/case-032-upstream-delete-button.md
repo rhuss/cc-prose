@@ -1,0 +1,1 @@
+Delete draft permanently

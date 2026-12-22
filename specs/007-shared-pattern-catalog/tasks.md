@@ -75,9 +75,9 @@
 
 - [X] T027 [P] Replace category counts and personality claims in `README.md`, `CLAUDE.md`, `prose/docs/help.md`, `prose/docs/tutorial.md` and the frontmatter of the skills. Correct the severity tables in `README.md` and `prose/docs/help.md`, and the sync description in `CLAUDE.md`. Make the documented test command cover all test files (`Makefile` target `test-multi-harness` and `AGENTS.md`)
 - [X] T028 Run all tests, `claude plugin validate ./ && claude plugin validate ./prose/`, and the leak test
-- [ ] T029 (orchestrating session) Rewrite the regression set with the new humanizer in fresh workers and file the results in `eval/runs/2026-12-22-humanizer-3.0.0/` and `eval/local/runs/2026-12-22-humanizer-3.0.0/`
-- [ ] T030 (orchestrating session) Run the check with `--baseline`, read both versions of every text, fix the rules where the new version is worse, and repeat only the affected cases. Compare first-person counts and look for invented content in every text. Afterwards run all tests and the leak test again, and validate the plugin again
-- [ ] T031 (orchestrating session) Prepare the blind comparison and its key outside the repository
+- [x] T029 (orchestrating session) Rewrite the regression set with the new humanizer in fresh workers and file the results in `eval/runs/2026-12-22-humanizer-3.0.0/` and `eval/local/runs/2026-12-22-humanizer-3.0.0/`
+- [x] T030 (orchestrating session) Run the check with `--baseline`, read both versions of every text, fix the rules where the new version is worse, and repeat only the affected cases. Compare first-person counts and look for invented content in every text. Afterwards run all tests and the leak test again, and validate the plugin again
+- [x] T031 (orchestrating session) Prepare the blind comparison and its key outside the repository
 
 ## Dependencies
 

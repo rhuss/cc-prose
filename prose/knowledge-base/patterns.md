@@ -10,7 +10,7 @@ The patterns are based on [humanizer 5.0.2](upstream/humanizer-SKILL.md) (MIT, s
 
 These rules take precedence over every pattern and every voice setting.
 
-- **Quotations:** Copy them exactly, including their punctuation and any dash in them. Do not drop, shorten or paraphrase them. No pattern applies inside a quotation. Leave titles, proper names and phrases under discussion alone, except for their dashes (see `dashes`).
+- **Quotations:** Copy them exactly, including their punctuation and any dash in them. Do not drop, shorten or paraphrase them. That includes phrases the writer put in quotation marks for effect: if the sentence around one matches a pattern, rewrite the sentence and keep the phrase. No pattern applies inside a quotation. Leave titles, proper names and phrases under discussion alone, except for their dashes (see `dashes`).
 - **Facts:** Keep names, numbers, dates, counts, rankings, ties, comparisons, limits, citations and attributions. Keep the difference between cause and correlation, plan and promise, attempt and result.
 - **Certainty:** Keep the writer's conclusions at their original strength, also when you disagree. Keep every stated doubt about a fact. Raise objections only in a review.
 - **Actions:** Keep requests, deadlines, conditions, exceptions and warnings.

@@ -65,11 +65,11 @@
 
 **Independent Test**: dry-run against a changed copy names the affected slugs
 
-- [ ] T022 [US4] Update the tracking test in `tests/test_multi_harness.py` for the new fields of Sync record in `data-model.md` (no `local_additions`), and add tests for `scripts/check-upstream-changes.sh` with an abbreviated id (stubbed `gh`, no network). The script finds its tracking file relative to itself, so the tests build a temporary repository layout
-- [ ] T023 [US4] Rewrite `prose/.humanizer-sync` per `data-model.md`
-- [ ] T024 [US4] Make `scripts/check-upstream-changes.sh` accept ids of 7 to 40 characters and compare by prefix, also in the git fallback
-- [ ] T025 [US4] Rewrite `prose/commands/update-humanizer.md` per FR-023, and check the maintenance section in `prose/docs/harnesses.md`. The guide's rule to disclose an inline audit stays valid
-- [ ] T026 [US4] Write `docs/sync-reports/sync-2026-12-22.md` with the changes from 2.8.2 to 5.0.2, the mapping of all 34 former categories, the house rules that differ, and the abbreviated commit id as an action item
+- [X] T022 [US4] Update the tracking test in `tests/test_multi_harness.py` for the new fields of Sync record in `data-model.md` (no `local_additions`), and add tests for `scripts/check-upstream-changes.sh` with an abbreviated id (stubbed `gh`, no network). The script finds its tracking file relative to itself, so the tests build a temporary repository layout
+- [X] T023 [US4] Rewrite `prose/.humanizer-sync` per `data-model.md`
+- [X] T024 [US4] Make `scripts/check-upstream-changes.sh` accept ids of 7 to 40 characters and compare by prefix, also in the git fallback
+- [X] T025 [US4] Rewrite `prose/commands/update-humanizer.md` per FR-023, and check the maintenance section in `prose/docs/harnesses.md`. The guide's rule to disclose an inline audit stays valid
+- [X] T026 [US4] Write `docs/sync-reports/sync-2026-12-22.md` with the changes from 2.8.2 to 5.0.2, the mapping of all 34 former categories, the house rules that differ, and the abbreviated commit id as an action item
 
 ## Phase 8: Polish
 

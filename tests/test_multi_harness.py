@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -84,7 +85,6 @@ class StylePathsTests(unittest.TestCase):
         self.assertTrue((self.home / '.claude/style/voices/technical.yaml').is_file())
 
     def test_missing_templates_reports_reinstall_without_writes(self):
-        import shutil
         broken = self.project / 'broken/scripts/init_style_config.py'
         broken.parent.mkdir(parents=True)
         shutil.copyfile(SCRIPT, broken)
@@ -133,15 +133,118 @@ class PackagingTests(unittest.TestCase):
 
     def test_maintenance_does_not_require_claude_copy_or_env(self):
         tracking = json.loads((ROOT / 'prose/.humanizer-sync').read_text())
-        self.assertNotIn('canonical_file', tracking['modified_skills'][0])
+        self.assertEqual(set(tracking), {
+            'upstream_repo', 'last_sync_commit', 'last_sync_version', 'last_sync_date', 'upstream_file',
+            'snapshot_file', 'catalog_file', 'local_file', 'local_version', 'based_on'})
+        self.assertRegex(tracking['last_sync_commit'], r'^[0-9a-f]{7,40}$')
+        self.assertEqual((tracking['last_sync_version'], tracking['local_version'], tracking['based_on']),
+                         ('5.0.2', '3.0.0', 'based on upstream 5.0.2'))
+        for field in ('snapshot_file', 'catalog_file', 'local_file'):
+            self.assertTrue((ROOT / tracking[field]).is_file(), field)
+        self.assertIn(f"version: \"{tracking['last_sync_version']}\"", (ROOT / tracking['snapshot_file']).read_text())
+        humanizer = (ROOT / tracking['local_file']).read_text()
+        self.assertIn(f"version: {tracking['local_version']}\n", humanizer)
+        self.assertIn(tracking['based_on'], humanizer)
         sync = (ROOT / 'prose/commands/update-humanizer.md').read_text()
         self.assertIn('writable cc-prose checkout', sync)
         self.assertNotIn('cp prose/skills/humanizer', sync)
         self.assertIn('--dry-run', sync)
         self.assertIn('including initial-baseline creation', sync)
-        self.assertIn('Harness portability', [a['section'] for a in tracking['modified_skills'][0]['local_additions']])
-        self.assertIn('local_additions', sync)
+        self.assertNotIn('local_additions', sync)
+        for field in tracking:
+            self.assertIn(f'"{field}"', sync)
+        for text in ('Upstream', 'unmapped', 'Differs from upstream', 'approv'):
+            self.assertIn(text, sync)
         self.assertNotIn('$PLUGIN_ROOT', (ROOT / 'prose/commands/init.md').read_text())
+
+
+@unittest.skipUnless(shutil.which('jq'), 'jq is not installed')
+class UpstreamCheckTests(unittest.TestCase):
+    """scripts/check-upstream-changes.sh in a temporary layout, without network access."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for folder in ('scripts', 'prose', 'bin', 'upstream'):
+            (self.root / folder).mkdir()
+        shutil.copy(ROOT / 'scripts/check-upstream-changes.sh', self.root / 'scripts')
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+        self.env['PATH'] = f"{self.root / 'bin'}{os.pathsep}{self.env['PATH']}"
+
+    def track(self, commit):
+        (self.root / 'prose/.humanizer-sync').write_text(
+            json.dumps({'last_sync_commit': commit, 'last_sync_date': '2026-12-22'}))
+
+    def stub_gh(self, body):
+        stub = self.root / 'bin/gh'
+        stub.write_text('#!/bin/sh\n' + body)
+        stub.chmod(0o755)
+
+    def check(self):
+        run = subprocess.run(['bash', str(self.root / 'scripts/check-upstream-changes.sh')],
+                             env=self.env, capture_output=True, text=True)
+        return run.returncode, run.stdout + run.stderr
+
+    def upstream(self):
+        """A local repository that replaces the GitHub address. Returns its commit ids, newest last."""
+        repo = self.root / 'upstream'
+
+        def git(*args):
+            return subprocess.run(['git', '-c', 'user.name=T', '-c', 'user.email=t@example.com', *args], cwd=repo,
+                                  env=self.env, check=True, capture_output=True, text=True).stdout.strip()
+        git('init', '-q', '-b', 'main')
+        commits = []
+        for text in ('one', 'two'):
+            (repo / 'SKILL.md').write_text(text)
+            git('add', '.')
+            git('commit', '-q', '-m', f'change {text}')
+            commits.append(git('rev-parse', 'HEAD'))
+        self.env.update(GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0=f'url.{repo.as_uri()}.insteadOf',
+                        GIT_CONFIG_VALUE_0='https://github.com/blader/humanizer.git')
+        return commits
+
+    def test_abbreviated_id_matches_by_prefix(self):
+        self.stub_gh('echo 772ddef' + 'a' * 33 + '\n')
+        for commit in ('772ddef', '772ddefaaaa', '772ddef' + 'a' * 33):
+            self.track(commit)
+            code, out = self.check()
+            self.assertEqual(code, 0, out)
+            self.assertIn('No upstream changes', out)
+
+    def test_changes_are_reported_for_an_abbreviated_id(self):
+        self.track('772ddef')
+        compare = {'total_commits': 1, 'commits': [{'sha': 'b' * 40, 'commit': {'message': 'new pattern'}}],
+                   'files': [{'filename': 'SKILL.md', 'status': 'modified', 'additions': 3, 'deletions': 1, 'changes': 4}]}
+        (self.root / 'compare.json').write_text(json.dumps(compare))
+        self.stub_gh('case "$2" in\n'
+                     f'  */compare/772ddef...main) cat "{self.root}/compare.json" ;;\n'
+                     '  */commits/main) echo ' + 'b' * 40 + ' ;;\n  *) exit 1 ;;\nesac\n')
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn('new pattern', out)
+        self.assertIn('Additions: +3', out)
+
+    def test_invalid_ids(self):
+        self.stub_gh('echo ' + 'a' * 40 + '\n')
+        for commit in ('772dde', 'a' * 41, '772DDEF', 'not-an-id', ''):
+            self.track(commit)
+            code, out = self.check()
+            self.assertEqual(code, 1, commit)
+            self.assertNotIn('No upstream changes', out)
+
+    def test_git_fallback_accepts_an_abbreviated_id(self):
+        self.stub_gh('exit 1\n')
+        old, new = self.upstream()
+        self.track(new[:7])
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn('No upstream changes', out)
+        self.track(old[:7])
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn('Commits since last sync: 1', out)
+        self.assertIn('change two', out)
 
 
 if __name__ == '__main__':

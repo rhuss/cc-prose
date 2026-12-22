@@ -63,7 +63,7 @@ if [ ! -f "$TRACKING_FILE" ]; then
     exit 1
 fi
 
-# Read tracking file
+# Read tracking file. The commit id may be abbreviated, so it is compared as a prefix.
 LAST_COMMIT=$(jq -r '.last_sync_commit' "$TRACKING_FILE")
 LAST_DATE=$(jq -r '.last_sync_date' "$TRACKING_FILE")
 
@@ -72,8 +72,8 @@ if [ -z "$LAST_COMMIT" ] || [ "$LAST_COMMIT" = "null" ]; then
     exit 1
 fi
 
-if ! [[ "$LAST_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
-    error "Invalid commit SHA in tracking file: must be 40 hex characters"
+if ! [[ "$LAST_COMMIT" =~ ^[0-9a-f]{7,40}$ ]]; then
+    error "Invalid commit SHA in tracking file: must be 7 to 40 hex characters"
     exit 1
 fi
 
@@ -102,7 +102,7 @@ get_upstream_via_gh() {
     local latest_sha
     latest_sha=$(gh api "repos/$UPSTREAM_REPO/commits/main" --jq '.sha' 2>/dev/null) || return 1
 
-    if [ "$latest_sha" = "$LAST_COMMIT" ]; then
+    if [[ "$latest_sha" == "$LAST_COMMIT"* ]]; then
         info "No upstream changes since last sync ($LAST_DATE)."
         return 0
     fi
@@ -165,7 +165,7 @@ get_upstream_via_git() {
     local latest_sha
     latest_sha=$(git -C "$TEMP_DIR" rev-parse HEAD)
 
-    if [ "$latest_sha" = "$LAST_COMMIT" ]; then
+    if [[ "$latest_sha" == "$LAST_COMMIT"* ]]; then
         info "No upstream changes since last sync ($LAST_DATE)."
         return 0
     fi

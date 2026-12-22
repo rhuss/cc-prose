@@ -278,5 +278,14 @@ class OtherSkillsTests(unittest.TestCase):
             self.assertNotIn(text, self.architect)
 
 
+class SyncReportTests(unittest.TestCase):
+    def test_all_former_categories_are_mapped(self):
+        report = (ROOT / 'docs/sync-reports/sync-2026-12-22.md').read_text(encoding='utf-8')
+        rows = re.findall(r'(?m)^\| (\d+) \| [^|]+ \| `([a-z0-9-]+)`[^|]* \| ([^|]+) \|$', report)
+        self.assertEqual([int(number) for number, _, _ in rows], list(range(1, 35)))
+        for number, slug, upstream in rows:
+            self.assertEqual(ENTRIES[slug][1], upstream, number)
+
+
 if __name__ == '__main__':
     unittest.main()

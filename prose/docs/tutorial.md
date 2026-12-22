@@ -37,16 +37,16 @@ The plugin will:
 1. Check for copyedit configuration
 2. Check for an active voice profile
 3. Generate content following all style rules
-4. Validate against AI patterns
+4. Validate against the pattern catalog
 5. Present publication-ready text
 
 ### Step 2: Review the Output
 
-The generated content will be free of:
-- AI vocabulary words (delve, leverage, robust)
-- Chatbot artifacts (I hope this helps)
-- Promotional language (groundbreaking)
-- Filler phrases (in order to)
+The generated content follows the [pattern catalog](../knowledge-base/patterns.md). It avoids, for example:
+- Staged openers and dramatic one-line closers
+- "It's not X, it's Y" contrasts
+- Chatbot residue ("I hope this helps")
+- Sales language and filler phrases
 
 ### Step 3: Make Adjustments
 
@@ -120,17 +120,25 @@ Save the profile to `.style/voice.yaml` for project-wide use (or legacy `.prose/
 > This groundbreaking solution leverages robust capabilities to deliver a seamless experience. It serves as a testament to innovation, fostering collaboration and underscoring the vital role of technology in our evolving landscape.
 
 **After (Human):**
-> This solution uses reliable features to provide a good user experience. The technology supports team collaboration effectively.
+> This solution is reliable and helps people work together.
+
+The rewrite is short because the original says little. The humanizer does not make up details to fill a gap.
 
 ### Pattern Categories
 
-The humanizer addresses 24 pattern categories:
+The [pattern catalog](../knowledge-base/patterns.md) has these groups:
 
-1. **Content patterns**: Significance inflation, promotional language
-2. **Language patterns**: AI vocabulary, copula avoidance
-3. **Style patterns**: Em dash overuse, curly quotes
-4. **Communication patterns**: Chatbot artifacts, sycophantic tone
-5. **Filler/hedging**: Unnecessary words, excessive qualification
+1. **Staging**: contrasts nobody asked for, dramatic closers, run-ups before the point
+2. **Rhythm by rule**: forced triads, repeated openings, dashes
+3. **Inflation and borrowed authority**: overused AI words, inflated significance, sales language
+4. **Formatting by rule**: decorative bold and headings
+5. **Leftovers**: chatbot residue, remarks about training data
+6. **Wrong reader**: explaining what the reader already knows
+7. **Local patterns**: hook openers, fake time references, filler phrases
+
+### What Stays
+
+Facts, numbers, quotations, conclusions and doubts stay as they are. The humanizer adds first person or opinions only when a voice profile, a writing sample, your request or the text itself gives a reason. A text that already reads well can come back unchanged.
 
 ## Pre-Submission Validation
 
@@ -146,7 +154,7 @@ The report includes:
 
 | Category | Weight | Description |
 |----------|--------|-------------|
-| AI Patterns | 25 pts | Humanizer pattern violations |
+| AI Patterns | 25 pts | Matches of the pattern catalog |
 | Style | 25 pts | Sentence structure, voice, formatting |
 | Flow | 20 pts | Transitions, structure, guidance |
 | Consistency | 15 pts | Terminology, duplications |
@@ -274,6 +282,7 @@ Legacy paths are still supported:
    - Context helps the humanizer make better choices
 
 2. **Review the changes**
+   - Ask for the changes, or look at the diff of the file
    - Some "AI patterns" may be intentional
 
 3. **Iterate if needed**

@@ -4,7 +4,7 @@ Shared writing skills for **Claude Code, Codex, and OpenCode**, with voice profi
 
 ## Overview
 
-This plugin helps you write content that sounds authentically human while following all style rules.
+This plugin helps you write text that is pleasant to read, free of typical AI idioms, and in line with your style rules.
 It complements the [copyedit plugin](https://github.com/rhuss/cc-copyedit), sharing its configuration but with a clear separation of concerns:
 
 - **copyedit** = Review and fix existing content (editing)
@@ -15,9 +15,9 @@ It complements the [copyedit plugin](https://github.com/rhuss/cc-copyedit), shar
 - **Automatic activation**: Activates when you request content creation
 - **Voice profiles**: 8 built-in templates plus custom profile creation
 - **Voice extraction**: Derive voice profiles from existing writing samples
-- **Humanizer depth**: Wikipedia's 24-pattern methodology for authentic writing
+- **One pattern catalog**: Writing, rewriting and checking follow the same [list of AI patterns](prose/knowledge-base/patterns.md)
 - **Proactive guidance**: Pattern prevention during writing (not just post-editing)
-- **Easy humanizer updates**: Delta-aware sync from upstream with change detection and intelligent merge
+- **Reviewable humanizer updates**: Upstream changes are shown per pattern and applied only after approval
 
 > **Note:** If you previously used copyedit's `content-writer` skill, this plugin's `content-generator` supersedes it.
 > The copyedit plugin should focus on editing, not content creation.
@@ -130,12 +130,14 @@ The content-generator will:
 1. Load your copyedit configuration
 2. Apply your active voice profile
 3. Generate content following all style rules
-4. Validate against humanizer patterns
+4. Validate against the pattern catalog
 5. Present publication-ready text
 
 ### Humanize Existing Text
 
-The humanizer detects and removes AI writing patterns from existing text. It works across 24 categories of AI-specific patterns, from vocabulary choices ("delve", "leverage") to structural habits (significance inflation, promotional language, excessive hedging).
+The humanizer rewrites the passages that sound like AI and leaves the rest alone. The [pattern catalog](prose/knowledge-base/patterns.md) lists what it looks for, from staged openers and forced triads to sales language and filler. Facts, numbers, quotations and conclusions stay as they are. It adds first person or opinions only when a voice profile, a writing sample, your request or the text itself gives a reason.
+
+With a file path, the humanizer edits the file and reports briefly. For pasted text it returns only the finished text. Ask for the changes if you want to see them.
 
 ```bash
 # Rewrite a file to remove AI patterns
@@ -151,7 +153,7 @@ Tighten up the writing in docs/overview.md, it sounds too robotic
 The humanizer operates in two modes:
 
 - **Reactive**: Cleans up existing AI-sounding text on demand
-- **Proactive**: The content-generator invokes the humanizer's rules during generation, so AI patterns never appear in the first place
+- **Proactive**: The content-generator follows the same catalog while it writes
 
 ### Create a Voice Profile
 
@@ -197,7 +199,7 @@ The extractor reads Markdown, AsciiDoc, and PDF files, analyzing sentence struct
 ```
 
 The pre-validator checks:
-- AI pattern scan (24 categories)
+- AI pattern scan (every entry of the pattern catalog)
 - Stoplist word check
 - Style compliance
 - Flow quality
@@ -219,7 +221,7 @@ This creates a `.style/` directory with `config.yaml`, `styleguide.md`, `wordlis
 
 ## Voice Profiles
 
-Voice profiles define consistent personality characteristics for your writing.
+Voice profiles define how your writing sounds: formality, rhythm, pronouns, and how much opinion comes through. A profile that you name in the request or configure for the project applies in full. An automatically detected voice sets formality and rhythm only.
 
 ### Built-in Templates
 
@@ -259,32 +261,20 @@ personality_traits:
   humor: "subtle"
 ```
 
-## AI Pattern Prevention (Humanizer)
+## AI Pattern Prevention
 
-The humanizer enforces Wikipedia's 24 AI writing pattern categories. It works as both a standalone rewriting tool and as an integrated layer inside the content-generator.
+All patterns live in one file, [`prose/knowledge-base/patterns.md`](prose/knowledge-base/patterns.md). The humanizer, the content-generator and the pre-validator read it at runtime. Each entry says what to detect, what to keep, how to fix it, and what to do when writing. A section on what to protect comes before all patterns.
 
-### How It Works
+### Severity
 
-Every pattern belongs to a severity tier that determines enforcement:
+The pre-validator derives the severity from the strength of the entry:
 
-### CRITICAL (never appear)
-- Chatbot artifacts ("I hope this helps")
-- Knowledge cutoff disclaimers
-
-### HIGH (strongly avoid)
-- AI vocabulary (delve, leverage, robust)
-- Significance inflation ("is a testament")
-- Promotional language ("groundbreaking")
-- Superficial -ing analyses
-
-### MEDIUM (should avoid)
-- Filler phrases ("in order to")
-- Excessive hedging
-- Copula avoidance ("serves as")
-
-### LOW (optional)
-- Rule of three overuse
-- Boldface overuse
+| Severity | Patterns |
+|---|---|
+| CRITICAL | Chatbot residue ("I hope this helps"), remarks about training data, and every stoplist word |
+| HIGH | Every other pattern marked `strong`, such as "It's not X, it's Y", dramatic one-line closers, em dashes, or sales language. One occurrence is enough |
+| MEDIUM | A pattern marked `weak alone`, such as a filler phrase or a passive, next to another pattern in the same paragraph. Also three or more different AI vocabulary words in one paragraph |
+| LOW | A `weak alone` pattern that is the only one in its paragraph |
 
 ### Stoplist
 
@@ -310,7 +300,7 @@ Legacy paths (`~/.claude/copyedit/config/`, `.copyedit/`, `.prose/`) are still s
 
 ## Humanizer Updates
 
-The humanizer skill tracks the upstream [blader/humanizer](https://github.com/blader/humanizer) repository. A delta-aware sync mechanism detects upstream changes and performs intelligent merging that preserves local cc-prose additions.
+The humanizer skill tracks the upstream [blader/humanizer](https://github.com/blader/humanizer) repository. The repository keeps an unmodified copy of the last synced version. An update compares the new version with that copy, shows the affected catalog entries, and proposes edits.
 
 ### Check for upstream changes
 
@@ -319,25 +309,26 @@ The humanizer skill tracks the upstream [blader/humanizer](https://github.com/bl
 make check-upstream
 ```
 
-### Merge upstream changes
+### Take over upstream changes
 
 ```bash
-# AI-assisted merge preserving local additions
+# Show the changes per pattern and apply the approved ones
 /update-humanizer
 
 # Preview what would change without modifying files
 /update-humanizer --dry-run
 ```
 
-The merge command:
-1. Detects changes since the last sync
-2. Merges upstream additions while preserving local cc-prose sections
-3. Updates the authoritative repository skill and tracking state in a writable cc-prose checkout
-4. Generates an audit report at `docs/sync-reports/sync-YYYY-MM-DD.md`
+The update command:
+1. Compares upstream with the stored copy in `prose/knowledge-base/upstream/`
+2. Lists the changes per upstream pattern with the affected catalog entries, and marks deliberate house rules
+3. Proposes edits and waits for approval
+4. Updates the catalog, the stored copy and the tracking state in a writable cc-prose checkout
+5. Writes a report to `docs/sync-reports/sync-YYYY-MM-DD.md`
 
 ### Sync history
 
-Past sync decisions are documented in `docs/sync-reports/`. Each report records what was integrated from upstream, what local additions were preserved, and any conflicts.
+Past sync decisions are documented in `docs/sync-reports/`. Each report records what was taken over from upstream and which house rules were kept.
 
 ## Development
 
@@ -373,7 +364,7 @@ cc-prose/
 |   |   +-- voice.md
 |   |   +-- check.md
 |   |   +-- init.md
-|   |   +-- update-humanizer.md    # AI-assisted upstream merge
+|   |   +-- update-humanizer.md    # Upstream sync
 |   +-- skills/                    # Detailed workflows
 |   |   +-- content-generator/
 |   |   +-- humanizer/
@@ -381,6 +372,8 @@ cc-prose/
 |   |   +-- voice-extractor/
 |   |   +-- pre-validator/
 |   +-- knowledge-base/
+|   |   +-- patterns.md            # Pattern catalog
+|   |   +-- upstream/              # Unmodified upstream humanizer
 |   |   +-- voice-autodetect.md
 |   |   +-- voice-templates/
 |   |       +-- analytical.yaml
@@ -394,6 +387,8 @@ cc-prose/
 |   +-- docs/
 +-- scripts/
 |   +-- check-upstream-changes.sh  # Non-destructive upstream check
+|   +-- check-rewrites.py          # Regression check for rewrites
++-- eval/                          # Evaluation cases and runs
 +-- docs/
 |   +-- sync-reports/              # Sync audit trail
 +-- Makefile
@@ -413,6 +408,6 @@ MIT
 
 ## Multi-harness validation
 
-Run `make test-multi-harness` for isolated configuration and packaging tests plus OpenCode adapter contracts. Run `make validate` for Claude manifests. Native installation and discovery results, and the limits of those checks, are recorded in [the feature quickstart](specs/006-multi-harness-support/quickstart.md). Generated-text parity remains a manual check of shared rules and profile selection; identical prose is not expected.
+Run `make test-multi-harness` for all automated tests: configuration, packaging, the pattern catalog, the rewrite check, and the OpenCode adapter contracts. Run `make validate` for Claude manifests. Native installation and discovery results, and the limits of those checks, are recorded in [the feature quickstart](specs/006-multi-harness-support/quickstart.md). Generated-text parity remains a manual check of shared rules and profile selection; identical prose is not expected.
 
 Packaging references: [OpenAI plugin packaging](https://developers.openai.com/plugins/build/plugins), [OpenCode V2 skills](https://opencode.ai/v2/docs/skills/), and the [superpowers native OpenCode adapter](https://github.com/obra/superpowers/blob/main/.opencode/plugins/superpowers.js).

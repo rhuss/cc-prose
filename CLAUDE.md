@@ -40,8 +40,8 @@ Prevention during generation beats fixing AI patterns after the fact.
 
 This plugin provides writing assistance focused on:
 - Content generation with human voice (automatic activation)
-- AI pattern prevention (24 humanizer categories)
-- Voice profile management for consistent personality
+- AI pattern prevention (one shared catalog, `prose/knowledge-base/patterns.md`)
+- Voice profile management for a consistent voice
 - Pre-submission validation
 
 ## Separation from Copyedit
@@ -66,7 +66,7 @@ cc-prose/
 |   +-- .claude/settings.local.json    # Permissions
 |   +-- commands/                      # Thin command wrappers
 |   +-- skills/                        # Detailed skill workflows
-|   +-- knowledge-base/                # Voice templates
+|   +-- knowledge-base/                # Pattern catalog, stored upstream copy, voice templates
 |   +-- docs/                          # Documentation
 +-- Makefile                           # Development automation
 ```
@@ -113,6 +113,7 @@ make install         # Install plugin
 make uninstall       # Remove plugin
 make reinstall       # Full reinstall
 make check-upstream  # Check for upstream humanizer changes
+make test-multi-harness  # Run all automated tests
 ```
 
 ## Humanizer Source
@@ -120,15 +121,17 @@ make check-upstream  # Check for upstream humanizer changes
 The humanizer skill tracks the upstream [blader/humanizer](https://github.com/blader/humanizer) repository,
 based on Wikipedia's "Signs of AI writing" guide. The authoritative local copy lives at `prose/skills/humanizer/SKILL.md` in a writable cc-prose checkout.
 
-Sync state is tracked in `prose/.humanizer-sync`, which records the last synced upstream commit
-and lists local cc-prose additions that must be preserved during merges.
+The patterns live in `prose/knowledge-base/patterns.md`, the only pattern list in the plugin. The humanizer, the content-generator and the pre-validator read it at runtime. Do not add word lists or pattern lists to the skills.
+
+`prose/knowledge-base/upstream/` holds the unmodified upstream text of the last sync, and `prose/.humanizer-sync` records its commit and version.
+House rules are marked in the catalog, by `Upstream: local` or by a "Differs from upstream" field. A sync must keep them.
 
 To check for upstream changes:
 ```bash
 make check-upstream
 ```
 
-To merge upstream changes (AI-assisted, preserves local additions):
+To take over upstream changes (compares with the stored copy, proposes edits per catalog entry, waits for approval):
 ```
 /update-humanizer
 ```
@@ -142,9 +145,9 @@ Built-in templates in `prose/knowledge-base/voice-templates/`:
 ## Key Principles
 
 1. **Prevention over correction**: Generate clean content, don't fix after
-2. **Humanizer patterns authority**: All 24 categories forbidden by default
+2. **Catalog authority**: The pattern catalog defines all patterns, and its Protect section comes first
 3. **Stoplist supremacy**: Constitutional rule, overrides everything
-4. **Voice consistency**: Personality maintained throughout
+4. **Voice needs a basis**: First person and opinions only from an explicit profile, a writing sample, a request or the source
 5. **Self-validation**: Content checked before output
 
 <!-- SPECKIT START -->

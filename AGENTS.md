@@ -22,4 +22,4 @@ For human-readable prose, use content-generator for creation, humanizer for rewr
 
 Global styles and voices are shared at `~/.claude/style/` on every harness. Project data uses `.style/`; existing legacy fallbacks remain supported.
 
-Run `make test-multi-harness` for isolated checks and `make validate` for Claude packaging. Maintain the authoritative humanizer in this checkout; see `prose/commands/update-humanizer.md`.
+Run `make test-multi-harness` for all automated tests (`python3 -m unittest discover -s tests` and `node --test tests/opencode.test.mjs`) and `make validate` for Claude packaging. Maintain the authoritative humanizer and the pattern catalog (`prose/knowledge-base/patterns.md`) in this checkout; see `prose/commands/update-humanizer.md`.

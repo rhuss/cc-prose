@@ -17,7 +17,7 @@ Complete reference for all writing skill commands.
 
 ## /prose:write
 
-Generate new content with human voice and zero AI patterns.
+Generate new content that follows your style rules and the shared pattern catalog.
 
 ### Syntax
 
@@ -49,7 +49,7 @@ Generate new content with human voice and zero AI patterns.
 1. Loads copyedit configuration (global + project)
 2. Loads active voice profile (if configured)
 3. Generates content following all style rules
-4. Enforces all 24 humanizer pattern categories
+4. Follows the shared [pattern catalog](../knowledge-base/patterns.md)
 5. Self-validates before output
 6. Presents publication-ready text
 
@@ -64,7 +64,7 @@ Generate new content with human voice and zero AI patterns.
 
 ## /prose:rewrite
 
-Humanize existing text by removing AI patterns and adding personality.
+Rewrite the passages that sound like AI, without changing what the text says.
 
 ### Syntax
 
@@ -94,32 +94,28 @@ Humanize existing text by removing AI patterns and adding personality.
 
 ### What It Does
 
-1. Identifies all 24 categories of AI writing patterns
-2. Rewrites problematic sections with natural alternatives
-3. Injects personality (opinions, varied rhythm, acknowledgments)
-4. Preserves core meaning
-5. Presents humanized version with summary of changes
+1. Finds the AI patterns of the [pattern catalog](../knowledge-base/patterns.md)
+2. Rewrites the affected passages and leaves good text alone
+3. Keeps facts, numbers, quotations, conclusions and register
+4. Applies a writing sample or voice profile if there is one. Without one, it adds no first person and no opinions
+5. Edits the file and reports briefly, or returns only the finished text for inline text. Ask for the changes to see them
 
-### Pattern Categories
+### Severity of Findings
 
-| Category | Severity | Examples |
-|----------|----------|----------|
-| Chatbot artifacts | CRITICAL | "I hope this helps" |
-| Knowledge cutoffs | CRITICAL | "as of my training" |
-| AI vocabulary | HIGH | delve, leverage, robust |
-| Significance inflation | HIGH | "is a testament" |
-| Promotional language | HIGH | groundbreaking, stunning |
-| Superficial -ing | HIGH | highlighting, showcasing |
-| Style issues | HIGH | curly quotes, em dashes |
-| Filler phrases | MEDIUM | "in order to" |
-| Hedging | MEDIUM | "could potentially" |
-| Copula avoidance | MEDIUM | "serves as" |
+`/prose:check` derives the severity of a finding from the strength of the catalog entry:
+
+| Severity | Patterns |
+|---|---|
+| CRITICAL | Chatbot residue ("I hope this helps"), remarks about training data, and every stoplist word |
+| HIGH | Every other pattern marked `strong`, such as "It's not X, it's Y", dramatic one-line closers, em dashes, or sales language. One occurrence is enough |
+| MEDIUM | A pattern marked `weak alone`, such as a filler phrase or a passive, next to another pattern in the same paragraph. Also three or more different AI vocabulary words in one paragraph |
+| LOW | A `weak alone` pattern that is the only one in its paragraph |
 
 ---
 
 ## /prose:voice
 
-Manage voice profiles for consistent writing personality.
+Manage voice profiles for a consistent voice. A named or configured profile applies in full. An automatically detected voice sets formality and rhythm only.
 
 ### Subcommands
 
@@ -242,7 +238,7 @@ Validate content before submission.
 
 | Category | Points | Checks |
 |----------|--------|--------|
-| AI Patterns | 25 | All 24 humanizer categories |
+| AI Patterns | 25 | Every entry of the pattern catalog |
 | Style | 25 | Sentence structure, voice, formatting |
 | Flow | 20 | Transitions, structure, guidance |
 | Consistency | 15 | Terminology, duplications |
@@ -323,7 +319,7 @@ ls .prose/
 # Check for upstream humanizer changes
 make check-upstream
 
-# Merge upstream changes (AI-assisted, preserves local additions)
+# Take over upstream changes (proposes edits, waits for approval)
 /update-humanizer
 
 # Reinstall plugin after updates

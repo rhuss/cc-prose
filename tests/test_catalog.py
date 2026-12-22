@@ -1,0 +1,154 @@
+"""Structure of the pattern catalog, and how the skills use it."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / 'prose/knowledge-base/patterns.md'
+UPSTREAM = ROOT / 'prose/knowledge-base/upstream/humanizer-SKILL.md'
+
+FIELDS = ['Group', 'Upstream', 'Strength', 'Differs from upstream', 'Detect', 'Keep', 'Fix', 'When generating']
+OPTIONAL = 'Differs from upstream'
+STRONG, WEAK = 'strong', 'weak alone'
+ENTRIES = {
+    'not-x-but-y': ('A', '1', STRONG),
+    'one-line-closers': ('A', '2', STRONG),
+    'deep-sayings': ('A', '3', STRONG),
+    'staged-run-up': ('A', '4', STRONG),
+    'arguing-with-no-one': ('A', '5', STRONG),
+    'forced-triads': ('B', '6', STRONG),
+    'repeated-openings': ('B', '7', STRONG),
+    'dashes': ('B', '8', STRONG),
+    'stacked-qualifiers': ('B', '9', WEAK),
+    'hyphenated-pairs': ('B', '10', WEAK),
+    'passive-voice': ('B', '11', WEAK),
+    'ai-vocabulary': ('C', '12', WEAK),
+    'inflated-significance': ('C', '13', STRONG),
+    'vague-connection': ('C', '14', STRONG),
+    'shallow-ing': ('C', '15', STRONG),
+    'sales-language': ('C', '16', STRONG),
+    'borrowed-authority': ('C', '17', STRONG),
+    'avoiding-is': ('C', '18', STRONG),
+    'generic-scene': ('C', '2, 13', WEAK),
+    'decorative-bold': ('D', '19', STRONG),
+    'decorative-headings': ('D', '20', STRONG),
+    'curly-quotes': ('D', '21', WEAK),
+    'chatbot-residue': ('E', '22', STRONG),
+    'knowledge-limits': ('E', '23', STRONG),
+    'repeated-heading': ('E', '24', STRONG),
+    'writing-about-document': ('E', '25', WEAK),
+    're-explaining': ('F', '26', STRONG),
+    'hook-openers': ('L', 'local', STRONG),
+    'fake-temporal-anchors': ('L', 'local', STRONG),
+    'filler-phrases': ('L', 'local', WEAK),
+    'synonym-cycling': ('L', 'local', WEAK),
+    'false-ranges': ('L', 'local', WEAK),
+}
+DIFFERS = {'not-x-but-y', 'one-line-closers', 'staged-run-up', 'forced-triads', 'dashes', 'inflated-significance',
+           'vague-connection', 'borrowed-authority', 'generic-scene'}
+
+
+def sections(text):
+    parts = re.split(r'(?m)^## (.+)$', text)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+def parse_entries(text):
+    """Return [(slug, title, group heading letter, [(field, text)])]. Raise on lines outside the format."""
+    entries, group, fields = [], None, None
+    for number, line in enumerate(text.splitlines(), 1):
+        heading = re.fullmatch(r'## (.+)', line)
+        entry = re.fullmatch(r'### ([a-z0-9-]+): (.+)', line)
+        field = re.fullmatch(r'- \*\*([^*]+):\*\* (.+)', line)
+        if heading:
+            letter = re.match(r'([A-Z])\. ', heading.group(1))
+            group, fields = letter and letter.group(1), None
+        elif line.startswith('###'):
+            if not entry or not group:
+                raise ValueError(f'line {number}: heading level 3 is for entries only')
+            fields = []
+            entries.append((entry.group(1), entry.group(2), group, fields))
+        elif fields is not None and line.strip():
+            if field:
+                fields.append((field.group(1), field.group(2)))
+            elif line.startswith('  ') and fields:
+                fields[-1] = (fields[-1][0], fields[-1][1] + '\n' + line.strip())
+            else:
+                raise ValueError(f'line {number}: text outside a field')
+    return entries
+
+
+class CatalogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = CATALOG.read_text(encoding='utf-8')
+        cls.entries = parse_entries(cls.text)
+        cls.fields = {slug: dict(fields) for slug, _, _, fields in cls.entries}
+        cls.sections = sections(cls.text)
+
+    def test_slugs_are_unique_and_complete(self):
+        slugs = [slug for slug, *_ in self.entries]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        self.assertEqual(set(slugs), set(ENTRIES))
+
+    def test_field_order(self):
+        for slug, _, _, fields in self.entries:
+            names = [name for name, _ in fields]
+            expected = [f for f in FIELDS if f != OPTIONAL or OPTIONAL in names]
+            self.assertEqual(names, expected, slug)
+
+    def test_group_upstream_and_strength(self):
+        for slug, _, heading_group, _ in self.entries:
+            fields = self.fields[slug]
+            self.assertEqual((fields['Group'], fields['Upstream'], fields['Strength']), ENTRIES[slug], slug)
+            self.assertEqual(fields['Group'], heading_group, slug)
+
+    def test_deliberate_differences_are_marked(self):
+        marked = {slug for slug, fields in self.fields.items() if OPTIONAL in fields}
+        self.assertEqual(marked, DIFFERS)
+
+    def test_every_upstream_pattern_is_mapped(self):
+        upstream = re.findall(r'(?m)^### (\d+)\. ', UPSTREAM.read_text(encoding='utf-8'))
+        self.assertEqual([int(n) for n in upstream], list(range(1, 27)))
+        mapped = {n for fields in self.fields.values() for n in re.findall(r'\d+', fields['Upstream'])}
+        self.assertEqual(mapped, set(upstream))
+
+    def test_general_sections(self):
+        names = list(self.sections)
+        self.assertEqual(names[:5], ['Protect', 'Voice basis', 'Severity', 'Not reliable on their own',
+                                     'Human writing signals'])
+        self.assertEqual([n[0] for n in names[5:]], list('ABCDEFL'))
+        self.assertNotRegex(self.sections['Not reliable on their own'], r'(?i)\bdash')
+
+    def test_severity_rule(self):
+        severity = self.sections['Severity']
+        for text in ('CRITICAL', 'HIGH', 'MEDIUM', 'LOW', '`chatbot-residue`', '`knowledge-limits`', 'stoplist',
+                     'three or more', 'counts once'):
+            self.assertIn(text, severity)
+
+    def test_house_rules(self):
+        self.assertIn("We didn't lose the backups. We lost the", self.fields['not-x-but-y']['Keep'])
+        self.assertIn('whole text', self.fields['forced-triads']['Detect'])
+        self.assertIn('7 to 2', self.fields['dashes']['Fix'])
+        self.assertRegex(self.fields['dashes']['Keep'], r'(?i)sample')
+        for filler in ("Here's the twist", "Here's the kicker"):
+            self.assertIn(filler, self.fields['staged-run-up']['Detect'])
+
+    def test_one_owner_per_phrase(self):
+        for phrase in ('Honestly?', 'Look', "Here's the thing"):
+            self.assertIn(phrase, self.fields['hook-openers']['Detect'])
+            self.assertNotIn(f'"{phrase}', self.fields['staged-run-up']['Detect'])
+        self.assertIn('one-word question', self.fields['hook-openers']['Detect'])
+        for slug, owner in (('one-line-closers', '`generic-scene`'), ('inflated-significance', '`generic-scene`'),
+                            ('staged-run-up', '`hook-openers`')):
+            self.assertIn(owner, self.fields[slug][OPTIONAL])
+
+    def test_fixes_add_nothing(self):
+        for invented in ('43 minutes', 'baasto', 'swap with a partner', 'if you know', 'when you know',
+                         'according to a 2019 survey'):
+            self.assertNotIn(invented, self.text)
+        self.assertNotRegex(self.text, r'(?i)have opinions|let some mess in')
+
+
+if __name__ == '__main__':
+    unittest.main()

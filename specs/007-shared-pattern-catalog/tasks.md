@@ -43,9 +43,9 @@
 
 **Independent Test**: rewrites of the regression set pass the check
 
-- [ ] T014 [US2] Add failing tests to `tests/test_catalog.py` for the humanizer: version 3.0.0 and "based on upstream 5.0.2" in the frontmatter, link to the catalog, no numbered pattern sections, no PERSONALITY AND SOUL, 500-word limit, no neutral-tone audit line, voice parameter tables still present. Also: the lines that turn "X might cause Y" into "X causes Y" and invent "503 errors for 12 minutes" are gone; humanizer plus catalog have at most 881 lines
-- [ ] T015 [US2] Rewrite `prose/skills/humanizer/SKILL.md` in the section order of plan.md. A request that is only a file path means editing that file. The note about an inline audit goes outside the finished text
-- [ ] T016 [P] [US2] Update `prose/commands/rewrite.md` (catalog, no personality injection, finished text only, file path edits the file)
+- [X] T014 [US2] Add failing tests to `tests/test_catalog.py` for the humanizer: version 3.0.0 and "based on upstream 5.0.2" in the frontmatter, link to the catalog, no numbered pattern sections, no PERSONALITY AND SOUL, 500-word limit, no neutral-tone audit line, voice parameter tables still present. Also: the lines that turn "X might cause Y" into "X causes Y" and invent "503 errors for 12 minutes" are gone; humanizer plus catalog have at most 881 lines
+- [X] T015 [US2] Rewrite `prose/skills/humanizer/SKILL.md` in the section order of plan.md. A request that is only a file path means editing that file. The note about an inline audit goes outside the finished text
+- [X] T016 [P] [US2] Update `prose/commands/rewrite.md` (catalog, no personality injection, finished text only, file path edits the file)
 
 ## Phase 6: User Story 3 - Same rules when generating, rewriting and checking (P2)
 

@@ -25,11 +25,12 @@ Transform AI-sounding text into natural, human-written content.
 
 This command invokes the **humanizer** skill to:
 
-1. Identify all 24 categories of AI writing patterns
-2. Rewrite problematic sections with natural alternatives
-3. Inject personality and voice (opinions, varied rhythm, acknowledgment of complexity)
-4. Preserve the core meaning while removing AI markers
-5. Present the humanized version with a summary of changes
+1. Find the AI writing patterns of the shared catalog (`knowledge-base/patterns.md`)
+2. Rewrite only the affected passages, and leave text alone that already reads well
+3. Keep facts, numbers, quotations, conclusions and register
+4. Apply a writing sample or a voice profile if there is one. Without one, it adds no first person and no opinions
+
+**With a file path** it edits that file and gives a short report. **With inline text** it returns only the finished text. Ask for the changes if you want to see them.
 
 ## Invoke Skill
 

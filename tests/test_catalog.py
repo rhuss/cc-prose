@@ -150,5 +150,59 @@ class CatalogTests(unittest.TestCase):
         self.assertNotRegex(self.text, r'(?i)have opinions|let some mess in')
 
 
+HUMANIZER = ROOT / 'prose/skills/humanizer/SKILL.md'
+CATALOG_LINK = '../../knowledge-base/patterns.md'
+
+
+class HumanizerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = HUMANIZER.read_text(encoding='utf-8')
+        cls.frontmatter = cls.text.split('---')[1]
+
+    def test_version(self):
+        self.assertRegex(self.frontmatter, r'(?m)^version: 3\.0\.0$')
+        self.assertIn('based on upstream 5.0.2', self.frontmatter)
+
+    def test_reads_the_catalog_and_has_no_pattern_list(self):
+        self.assertIn(CATALOG_LINK, self.text)
+        self.assertTrue((HUMANIZER.parent / CATALOG_LINK).resolve().is_file())
+        self.assertRegex(self.text, r'(?i)reinstall')
+        self.assertNotRegex(self.text, r'(?m)^###? \d+\. ')
+        for word in ('delve', 'tapestry', 'Words to watch', 'Phrases to watch'):
+            self.assertNotIn(word, self.text)
+        self.assertNotRegex(self.text, r'\b(?:24|33|34) (?:\w+ )?(?:categories|patterns)')
+
+    def test_section_order(self):
+        names = re.findall(r'(?m)^## (.+)$', re.sub(r'(?s)```.*?```', '', self.text))
+        expected = ['Harness portability', 'Start with the reader', 'Protect', 'Voice basis',
+                    'Voice Calibration (Optional)', 'Voice Profile Parameter Validation',
+                    'Voice Profile Format Detection', 'Measurements-Only Profile Handling',
+                    'Applying Voice Profile Parameters', 'How to edit', 'Self-audit', 'Measurement validation',
+                    'What to return', 'Example', 'Reference']
+        self.assertEqual(names, expected)
+
+    def test_no_personality_injection(self):
+        for text in ('PERSONALITY AND SOUL', 'Have opinions', 'Let some mess in', 'soulless', '"X causes Y"',
+                     '503 errors', 'evenly neutral', 'Add qualifiers where appropriate'):
+            self.assertNotIn(text, self.text)
+
+    def test_self_audit_limit(self):
+        audit = sections(self.text)['Self-audit']
+        self.assertIn('500 words', audit)
+        self.assertRegex(audit, r'(?i)code blocks')
+        self.assertNotIn('500 words', sections(self.text)['Measurement validation'].split('whether')[0])
+
+    def test_voice_parameters_are_still_there(self):
+        for text in ('| 0.0-0.3', '| 0.4-0.6', '| 0.7-1.0', '| hedged |', '| blunt |', 'opening_style', 'transition_style',
+                     'avg_length', 'emotional_range', 'self_correction', 'specificity', 'sentence_starters',
+                     '`characteristics.confidence`', 'hedge_density_per_1000', 'Auto-migrated voice profile'):
+            self.assertIn(text, self.text)
+
+    def test_not_longer_than_the_old_humanizer(self):
+        lines = len(self.text.splitlines()) + len(CATALOG.read_text(encoding='utf-8').splitlines())
+        self.assertLessEqual(lines, 881)
+
+
 if __name__ == '__main__':
     unittest.main()

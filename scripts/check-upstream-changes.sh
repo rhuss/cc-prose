@@ -176,8 +176,8 @@ get_upstream_via_git() {
         echo "This may be because:"
         echo "  - The upstream repo was force-pushed or rebased"
         echo "  - More than 50 commits have been made since last sync"
-        echo "Install the GitHub CLI (gh) for full history access, or"
-        echo "delete prose/.humanizer-sync and run /update-humanizer to reset the baseline."
+        echo "Run /update-humanizer. It compares with the stored copy and needs no upstream history."
+        echo "Do not delete prose/.humanizer-sync, that would hide the changes since the last sync."
         exit 1
     fi
 

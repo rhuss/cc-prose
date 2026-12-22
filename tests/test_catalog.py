@@ -46,7 +46,7 @@ ENTRIES = {
     'false-ranges': ('L', 'local', WEAK),
 }
 DIFFERS = {'not-x-but-y', 'one-line-closers', 'staged-run-up', 'forced-triads', 'dashes', 'inflated-significance',
-           'vague-connection', 'borrowed-authority', 'generic-scene'}
+           'ai-vocabulary', 'vague-connection', 'borrowed-authority', 'generic-scene'}
 
 
 def sections(text):
@@ -127,7 +127,23 @@ class CatalogTests(unittest.TestCase):
                      'three or more', 'counts once'):
             self.assertIn(text, severity)
 
+        for row in (r'CRITICAL \| `chatbot-residue`, `knowledge-limits`, and every stoplist word outside quotations',
+                    r'HIGH \| every other `strong` pattern', r'MEDIUM \| a `weak alone` pattern with at least one other',
+                    r'LOW \| a `weak alone` pattern that is alone'):
+            self.assertRegex(severity, r'(?m)^\| ' + row)
+
+    def test_protect_and_voice_basis(self):
+        protect, basis = self.sections['Protect'], self.sections['Voice basis']
+        self.assertIn('precedence over every pattern and every voice setting', protect)
+        for label in ('Quotations', 'Facts', 'Certainty', 'Actions', 'Nothing invented', 'Code and data',
+                      'Writing samples', 'Differs from upstream'):
+            self.assertRegex(protect, rf'(?m)^- \*\*{label}:\*\* \S')
+        for text in ('**An explicit voice profile:**', '**A writing sample**', '**A request**', '**The source**',
+                     'is not a basis. It sets formality and rhythm only', 'except `dashes`'):
+            self.assertIn(text, basis)
+
     def test_house_rules(self):
+        self.assertIn('does not lift the ban', self.fields['dashes']['Keep'])
         self.assertIn("We didn't lose the backups. We lost the", self.fields['not-x-but-y']['Keep'])
         self.assertIn('whole text', self.fields['forced-triads']['Detect'])
         self.assertIn('7 to 2', self.fields['dashes']['Fix'])
@@ -171,8 +187,10 @@ class HumanizerTests(unittest.TestCase):
         cls.frontmatter = cls.text.split('---')[1]
 
     def test_version(self):
-        self.assertRegex(self.frontmatter, r'(?m)^version: 3\.0\.0$')
-        self.assertIn('based on upstream 5.0.2', self.frontmatter)
+        # The exact values are compared with the tracking file in test_multi_harness.py
+        major = int(re.search(r'(?m)^version: (\d+)\.\d+\.\d+$', self.frontmatter).group(1))
+        self.assertGreaterEqual(major, 3)
+        self.assertRegex(self.frontmatter, r'(?m)^  based_on: "based on upstream \d+\.\d+\.\d+"$')
 
     def test_reads_the_catalog_and_has_no_pattern_list(self):
         self.assertIn(CATALOG_LINK, self.text)
@@ -199,9 +217,16 @@ class HumanizerTests(unittest.TestCase):
 
     def test_self_audit_limit(self):
         audit = sections(self.text)['Self-audit']
-        self.assertIn('500 words', audit)
-        self.assertRegex(audit, r'(?i)code blocks')
+        self.assertIn('only when the draft has 500 words or more, not counting code blocks', audit)
         self.assertNotIn('500 words', sections(self.text)['Measurement validation'].split('whether')[0])
+
+    def test_workflow_rules(self):
+        parts = sections(self.text)
+        self.assertIn('before every pattern, every voice setting', parts['Protect'])
+        self.assertIn('follow the source and its genre', parts['Voice basis'])
+        self.assertEqual(re.findall(r'(?m)^(\d)\. \*\*', parts['How to edit']), list('12345'))
+        self.assertIn('Only the finished text', parts['What to return'])
+        self.assertIn('Edit that file and give a short report', parts['What to return'])
 
     def test_voice_parameters_are_still_there(self):
         for text in ('| 0.0-0.3', '| 0.4-0.6', '| 0.7-1.0', '| hedged |', '| blunt |', 'opening_style', 'transition_style',
@@ -263,7 +288,7 @@ class OtherSkillsTests(unittest.TestCase):
 
     def test_generator_audit(self):
         audit = self.part(self.generator, '### Step 6b', '### Step 6c')
-        self.assertIn('500 words', audit)
+        self.assertIn('only when the text has 500 words or more', audit)
         self.assertNotIn('evenly neutral', self.generator)
         measurement = self.part(self.generator, '### Step 6c', '### Step 7')
         self.assertIn('whether or not the audit ran', measurement)

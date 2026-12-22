@@ -1,11 +1,14 @@
 """Tests for scripts/check-rewrites.py. All texts here are invented."""
 import importlib.util
+import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,15 +41,29 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(self.rules(source, rewrite)[0], {rule})
         self.assertEqual(self.rules(source, rewrite, allow=[rule])[0], set())
 
+    # Code fences put around the text
+
+    def test_fenced_rewrite_is_checked(self):
+        source = 'The tool is quick and reliable.'
+        for rewrite in ('```text\nWe think the tool is quick and reliable.\n```',
+                        'Here it is:\n\n```\nWe think the tool is quick and reliable.\n```\n',
+                        'The tool is quick.\n\n```\nWe like it.'):
+            self.assertFails('first_person_plural', source, rewrite)
+        self.assertClean('The cache cut reads by 40%.', '```\nThe cache cut reads by 40%.\n```')
+        self.assertFails('dashes', 'It works.', '[Note]: it works \u2014 mostly')
+        code = '```\nwe run it for 5 days in a row\n```\n\nWe run it for days in a row.'
+        self.assertClean(code, code)
+
     # First person
 
     def test_added_first_person_singular(self):
         for rewrite in ('I like the tool.', "I'm fond of the tool.", 'The tool helps me.',
-                        'My tool works.', 'I’ve used the tool.', 'The tool is mine.'):
+                        'My tool works.', 'I’ve used the tool.', 'The tool is mine.', 'A tool for myself.'):
             self.assertFails('first_person_singular', 'The tool works.', rewrite)
 
     def test_added_first_person_plural(self):
-        for rewrite in ('We like the tool.', "Let's use the tool.", 'The tool helps us.', 'Our tool works.'):
+        for rewrite in ('We like the tool.', "Let's use the tool.", 'The tool helps us.', 'Our tool works.',
+                        'The tool is ours.', 'A tool for ourselves.', 'OUR tool works.'):
             self.assertFails('first_person_plural', 'The tool works.', rewrite)
 
     def test_singular_and_plural_are_separate(self):
@@ -171,6 +188,16 @@ class RuleTests(unittest.TestCase):
         self.assertFails('quotes', 'He said "it is on the way" today.', 'He said it was coming today.')
         self.assertEqual(self.rules('The "smart" pump broke.', 'The pump broke.'), (set(), {'quotes'}))
 
+    def test_length_limits_of_quotations(self):
+        self.assertFails('quotes', 'He said "close the door" today.', 'He left today.')
+        self.assertEqual(self.rules('He said "not ready" today.', 'He left today.'), (set(), {'quotes'}))
+        self.assertFails('quotes', "He said 'close the door' today.", 'He left today.')
+        self.assertClean("He said 'not ready' today.", 'He left today.')
+
+    def test_two_is_a_number(self):
+        self.assertFails('numbers_dropped', 'It took two days.', 'It took days.')
+        self.assertClean('It cost 5k.', 'It cost 5,000.')
+
     def test_quotation_marks_removed(self):
         self.assertEqual(self.rules('The sign says "please close the door".', 'The sign says please close the door.'),
                          (set(), {'quotes'}))
@@ -230,6 +257,60 @@ class ParserTests(unittest.TestCase):
             self.mod.parse_annotations(path.read_text(encoding='utf-8'))
 
 
+    def test_regression_set_is_complete(self):
+        mod = self.mod
+        paths = sorted((ROOT / 'eval/cases').glob('*/annotations.yaml'))
+        data = {p.parent.name: mod.parse_annotations(p.read_text(encoding='utf-8')) for p in paths}
+        data = {name: d for name, d in data.items() if 'origin' in d}
+        cases = [mod.load_case(ROOT / 'eval/cases' / name, False) for name in data]
+        self.assertEqual(sum(d['origin'] == 'blog' for d in data.values()), 2)
+        upstream = [d for d in data.values() if d['origin'] == 'upstream-tests']
+        self.assertEqual(sorted(d['upstream_case'] for d in upstream), list(range(1, 20)))
+        self.assertEqual(sum(d['verdict'] == 'none' for d in upstream), 9)
+        self.assertTrue(all(d['request'] and d['expected_direction'] for d in data.values()))
+        self.assertTrue(all(d['upstream_check'] for d in upstream))
+        self.assertLessEqual({'case-018-upstream-chat-message', 'case-021-upstream-backups-and-keys'},
+                             {c.name for c in cases if c.expect_unchanged})
+        self.assertEqual({c.name: c.allow for c in cases if c.allow},
+                         {'case-033-upstream-octopus-fact': {'numbers_added'}})
+
+
+class JudgeTests(unittest.TestCase):
+    """The Python judges of eval.yaml, taken out of the file without a YAML parser."""
+
+    def judge(self, name, text=None, messages=()):
+        block = (ROOT / 'eval.yaml').read_text(encoding='utf-8').split(f'  - name: {name}\n')[1]
+        code = re.search(r'(?m)^    check: \|\n((?:      .*\n|\n)+)', block).group(1)
+        scope = {}
+        exec('def judge(outputs):\n' + code, scope)
+        events = [{'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': m}]}} for m in messages]
+        outputs = {'modified_files': {} if text is None else {'source.md': text},
+                   'stdout': '\n'.join(map(json.dumps, events))}
+        return scope['judge'](outputs)[0]
+
+    def test_ordinary_prose_quotations_and_code_pass(self):
+        for text in ('There is a problem. Where is the log? Here is the error log.', 'Let me know by noon.',
+                     'He said “in order to win, delve”.', 'Run `a \u2014 b`.', '```\nx \u2014 y in order to\n```\n'):
+            self.assertTrue(self.judge('ai_patterns_removed', text), text)
+            self.assertTrue(self.judge('filler_and_hedging', text), text)
+
+    def test_patterns_fail(self):
+        for text in ('Let me know if you’d like more.', 'Here is the rewritten text:', 'It works \u2014 mostly.', 'We delve.'):
+            self.assertFalse(self.judge('ai_patterns_removed', text), text)
+        self.assertFalse(self.judge('filler_and_hedging', 'In order to win.'))
+
+    def test_inline_answer_is_judged_completely(self):
+        self.assertFalse(self.judge('ai_patterns_removed', messages=['> A fine line.\n\nThis pivotal step.']))
+        self.assertFalse(self.judge('ai_patterns_removed', messages=['**Changes to the API** are pivotal.']))
+        self.assertTrue(self.judge('ai_patterns_removed', messages=['Reading \u2014 wait.', 'The tool works.']))
+
+    def test_filed_rewrites_pass(self):
+        for path in (ROOT / 'eval/runs/2026-12-22-humanizer-3.0.0').glob('*.md'):
+            text = path.read_text(encoding='utf-8')
+            self.assertTrue(self.judge('ai_patterns_removed', text), path.name)
+            self.assertTrue(self.judge('filler_and_hedging', text), path.name)
+
+
 class TreeCase(unittest.TestCase):
     """A repository layout with a copy of the script, which finds its root relative to itself."""
 
@@ -253,8 +334,9 @@ class TreeCase(unittest.TestCase):
             self.put(f'{base}/runs/{run}/{name}.md', rewrite)
 
     def script(self, *args):
+        env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
         run = subprocess.run([sys.executable, str(self.root / 'scripts/check-rewrites.py'), *args],
-                             cwd=self.root, capture_output=True, text=True)
+                             cwd=self.root, capture_output=True, text=True, env=env)
         return run.returncode, run.stdout + run.stderr
 
 
@@ -317,6 +399,31 @@ class CheckCommandTests(TreeCase):
         self.assertRegex(out, r'(?m)^FAIL\s+case-t9.*numbers_added: 1')
         for text in ('77', 'weasels', 'kettle', 'lid', 'otters', 'nine'):
             self.assertNotIn(text, out)
+
+    def test_local_warnings_never_print_text(self):
+        self.case('case-t9', 'I fixed the "smart" pump.', 'I fixed the pump and I left.', base='eval/local')
+        code, out = self.script('check', '--run', RUN)
+        self.assertEqual(code, 0, out)
+        self.assertIn('quotes: 1', out)
+        self.assertNotIn('smart', out)
+
+    def test_broken_local_cases_are_errors(self):
+        self.case('case-t9', SECRET, SECRET, annotations='verdict: none\n', base='eval/local')
+        for change in (lambda folder: None, lambda folder: (folder / 'annotations.yaml').unlink(),
+                       lambda folder: ((folder / 'annotations.yaml').write_text('origin: blog\nverdict: none\n'),
+                                       (folder / 'source.md').write_bytes(b'kettle \xff'))):
+            change(self.root / 'eval/local/cases/case-t9')
+            code, out = self.script('check', '--run', RUN)
+            self.assertEqual(code, 2, out)
+            self.assertIn('case-t9', out)
+            self.assertNotIn('kettle', out)
+
+    def test_unexpected_error_never_prints_text(self):
+        self.case('case-t9', 'It has 5 thou\u017fand weasels.', 'It works.', base='eval/local')
+        code, out = self.script('check', '--run', RUN)
+        self.assertNotIn('and weasels', out)
+        self.assertNotIn('thou', out)
+        self.assertNotIn('Traceback', out)
 
     def test_local_parse_error_never_prints_text(self):
         self.case('case-t9', SECRET, SECRET, annotations=f'origin: blog\n{SECRET}\n', base='eval/local')
@@ -421,7 +528,78 @@ class LeakTests(TreeCase):
         self.git('add', '-f', 'eval/local/cases/case-t9/source.md')
         code, out = self.leaks()
         self.assertEqual(code, 1)
-        self.assertIn('eval/local/cases/case-t9/source.md', out)
+        self.assertIn('eval/local/cases/case-t9/source.md: private folder is tracked', out)
+
+    def test_private_folder_in_an_earlier_commit(self):
+        self.git('config', 'diff.noprefix', 'true')
+        self.put('eval/local/cases/t\u00fc/input.yaml', 'a: b\n')
+        self.git('add', '-f', 'eval/local/cases/t\u00fc/input.yaml')
+        self.git('commit', '-q', '-m', 'add')
+        self.git('rm', '-q', '--cached', 'eval/local/cases/t\u00fc/input.yaml')
+        self.git('commit', '-q', '-m', 'remove')
+        code, out = self.leaks()
+        self.assertEqual(code, 1)
+        self.assertIn('private folder was committed', out)
+
+    def test_tracked_file_that_no_commit_of_the_branch_touches(self):
+        self.git('checkout', '-q', 'main')
+        self.put('old.md', SECRET)
+        self.commit('old')
+        self.git('checkout', '-q', '-B', 'feature')
+        code, out = self.leaks()
+        self.assertEqual(code, 1)
+        self.assertEqual(out.splitlines()[0], 'LEAK     old.md:1')
+
+    def assertHistoryLeak(self):
+        self.git('rm', '-q', 'notes.md')
+        self.git('commit', '-q', '-m', 'remove')
+        code, out = self.leaks()
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r'LEAK     commit \w+ notes\.md:')
+
+    def test_removed_file_with_nul_byte(self):
+        self.put('notes.md', '\0\n' + SECRET)
+        self.commit('add')
+        self.assertHistoryLeak()
+
+    def test_removed_file_without_diff(self):
+        self.put('.gitattributes', '*.md -diff\n')
+        self.put('notes.md', SECRET)
+        self.commit('add')
+        self.assertHistoryLeak()
+
+    def test_removed_passage_completed_over_two_commits(self):
+        words = SECRET.split()
+        self.put('notes.md', ' '.join(words[:7]) + '\n')
+        self.commit('one')
+        self.put('notes.md', ' '.join(words[:7]) + '\n' + ' '.join(words[7:]) + '\n')
+        self.commit('two')
+        self.assertHistoryLeak()
+
+    def test_text_added_in_a_merge(self):
+        self.git('config', 'log.diffMerges', 'off')
+        self.git('checkout', '-q', '-b', 'side')
+        self.put('side.md', 'Side.')
+        self.commit('side')
+        self.git('checkout', '-q', 'feature')
+        self.git('merge', '-q', '--no-ff', '--no-commit', 'side')
+        self.put('notes.md', SECRET)
+        self.commit('merge')
+        self.assertHistoryLeak()
+
+    def test_other_encodings(self):
+        (self.root / 'notes.md').write_bytes(SECRET.encode('utf-16'))
+        self.commit('utf-16')
+        self.assertEqual(self.leaks()[0], 1)
+        self.put('eval/local/cases/case-t8/source.md', 'Sieben m\u00fcde \u00d6tter z\u00e4hlen f\u00fcnf gr\u00fcne L\u00f6ffel am See.')
+        self.put('notes.md', unicodedata.normalize('NFD', 'Sieben m\u00fcde \u00d6tter z\u00e4hlen f\u00fcnf gr\u00fcne L\u00f6ffel am See.'))
+        self.commit('nfd')
+        self.assertIn('LEAK     notes.md:1', self.leaks()[1])
+
+    def test_seven_shared_words_are_no_leak(self):
+        self.put('notes.md', ' '.join(SECRET.split()[:7]) + ' loudly.')
+        self.commit('seven')
+        self.assertEqual(self.script('leaks')[0], 0)
 
     def test_nothing_to_compare_and_wrong_usage(self):
         shutil.rmtree(self.root / 'eval/local')

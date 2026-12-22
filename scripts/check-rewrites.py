@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = 'eval/local/'
@@ -92,7 +93,7 @@ def blank(match):
 FENCE = re.compile(r'^[ \t>]*(`{3,}|~{3,})[^\n]*\n(?:.*?^[ \t>]*\1[`~]*[ \t]*$|.*\Z)', re.M | re.S)
 INLINE_CODE = re.compile(r'(?<!`)(`+)(?!`)((?:(?!\n[ \t>]*\n).)+?)(?<!`)\1(?!`)', re.S)
 LINK_TARGET = re.compile(r'\]\((?:<[^>\n]*>|(?:[^()\s]|\([^()\s]*\))*)(?:\s+"[^"\n]*")?\)')
-LINK_DEFINITION = re.compile(r'^[ \t]*\[[^\]^][^\]]*\]:[ \t]*\S.*$', re.M)
+LINK_DEFINITION = re.compile(r'^[ \t]*\[[^\]^][^\]]*\]:[ \t]*\S+(?:[ \t]+["\'(].*)?[ \t]*$', re.M)
 LINK_REFERENCE = re.compile(r'(?<=\])\[[^\]\n]*\]|\[\^[^\]\n]+\]')
 BARE_URL = re.compile(r'<?\b(?:https?://|www\.)[^\s)>\]"\'”’—–]+>?')
 SINGLE_START = r"(?<![A-Za-z0-9])['‘](?!(?:\d0s|tis|twas|em|cause|til|n)\b)(?=\S)"
@@ -111,6 +112,29 @@ def strip_markup(text, keep_inline_code=False):
     text = LINK_DEFINITION.sub(blank, text)
     text = LINK_REFERENCE.sub(blank, text)
     return BARE_URL.sub(blank, text)
+
+
+def unwrap_prose(source, rewrite):
+    """Remove code fences that a worker put around its text, so that the rules see that text."""
+    if not re.match(r'\s*(?:`{3,}|~{3,})', source):
+        whole = re.fullmatch(r'\s*(`{3,}|~{3,})[^\n]*\n(.*)\n[ \t]*\1\s*', rewrite, re.S)
+        if whole:
+            rewrite = whole[2]
+    source_code = plain(' '.join(m[0] for m in FENCE.finditer(source)))
+    source_words = set(re.findall(r'\w+', FENCE.sub(blank, source).lower()))
+
+    def unwrap(match):
+        _, _, body = match[0].partition('\n')
+        lines = body.split('\n')
+        closed = re.fullmatch(r'[ \t>]*(?:`{3,}|~{3,})[ \t]*', lines[-1]) is not None
+        body = '\n'.join(lines[:-1] if closed else lines)
+        if plain(body) in source_code:
+            return match[0]
+        words = re.findall(r'\w+', body.lower())
+        is_prose = len(words) >= 5 and sum(w in source_words for w in words) * 2 > len(words)
+        return '\n' + body + '\n' if is_prose or not closed else match[0]
+
+    return FENCE.sub(unwrap, rewrite)
 
 
 def quote_spans(text):
@@ -334,6 +358,7 @@ def quote_findings(source, rewrite):
 
 def compare(source, rewrite, allow=frozenset(), expect_unchanged=False):
     source, rewrite = (text.replace('\r\n', '\n') for text in (source, rewrite))
+    returned, rewrite = rewrite, unwrap_prose(source, rewrite)
     failures, warnings = [], []
     bare_source, bare_rewrite = strip_markup(source), strip_markup(rewrite)
 
@@ -358,7 +383,7 @@ def compare(source, rewrite, allow=frozenset(), expect_unchanged=False):
         warnings += quote_warnings
 
     if expect_unchanged:
-        same = [re.sub(r'[“”]', '"', re.sub(r'[‘’]', "'", text)).strip() for text in (source, rewrite)]
+        same = [re.sub(r'[“”]', '"', re.sub(r'[‘’]', "'", text)).strip() for text in (source, returned)]
         if same[0] != same[1]:
             failures.append(Finding('unchanged', 'differs from the source', 1))
     return Result(failures, warnings, sum(new))
@@ -430,7 +455,10 @@ def check_case(case, folders):
         raise CaseError(f'{case.name}: {error}') from None
     if not rewrite.strip():
         return None
-    return compare(case.source, rewrite, case.allow, case.expect_unchanged)
+    try:
+        return compare(case.source, rewrite, case.allow, case.expect_unchanged)
+    except Exception as error:  # the message of an unexpected error can hold words of a private text
+        raise CaseError(f'{case.name}: internal error ({type(error).__name__})') from None
 
 
 def total(findings):
@@ -509,7 +537,8 @@ def shingles(words):
 
 
 def text_lines(data):
-    return enumerate(data.decode('utf-8', 'replace').splitlines(), 1)
+    encoding = 'utf-16' if data[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8'
+    return enumerate(unicodedata.normalize('NFKC', data.decode(encoding, 'replace')).splitlines(), 1)
 
 
 def private_shingles(extra):
@@ -525,26 +554,15 @@ def private_shingles(extra):
     return known
 
 
-def added_blocks(commit):
-    """Added lines of a commit as (path, [(line number, text)]), one block per hunk."""
-    patch = git('show', '--format=', '--unified=0', '--no-color', '--no-ext-diff', '--no-textconv',
-                '--no-renames', '-m', commit)
-    path, block, number, in_hunk = None, [], 0, False
-    for line in patch.decode('utf-8', 'replace').split('\n'):
-        if line.startswith('diff --git ') or line.startswith('@@ '):
-            if block:
-                yield path, block
-            block = []
-            in_hunk = line.startswith('@@ ')
-            if in_hunk:
-                number = int(re.match(r'@@+ .*?\+(\d+)', line).group(1))
-        elif not in_hunk and line.startswith('+++ '):
-            path = line[6:].rstrip('\t').strip('"')
-        elif in_hunk and line.startswith('+'):
-            block.append((number, line[1:]))
-            number += 1
-    if block:
-        yield path, block
+def changed_files(commit):
+    """(path, blob id) of each file that a commit adds or changes, compared with every parent."""
+    parts = git('diff-tree', '--root', '-r', '-m', '--no-renames', '--no-commit-id', '--raw', '--no-abbrev', '-z',
+                '--diff-filter=d', commit).split(b'\0')
+    # Each entry is ":<old mode> <new mode> <old id> <new id> <status>", followed by its path
+    for entry, path in zip(parts[::2], parts[1::2]):
+        _, mode, _, blob, _ = entry.decode().split(' ')
+        if mode != '160000':  # a submodule has no content here
+            yield os.fsdecode(path), blob
 
 
 def command_leaks(args):
@@ -556,7 +574,7 @@ def command_leaks(args):
         commits = git('rev-list', f'{args.base}..HEAD').decode().split()
     except CaseError:
         raise CaseError(f'unknown base branch {args.base}') from None
-    matches = []
+    matches, seen = [], set()
 
     def scan(place, lines):
         for shingle, number in shingles(numbered_words(lines)):
@@ -577,11 +595,12 @@ def command_leaks(args):
     for commit in commits:
         short = commit[:10]
         scan(f'commit {short} message', text_lines(git('show', '-s', '--format=%B', commit)))
-        for path, block in added_blocks(commit):
-            if path and path.startswith(LOCAL):
+        for path, blob in changed_files(commit):
+            if path.startswith(LOCAL):
                 matches.append(f'commit {short} {path}: private folder was committed')
-            else:
-                scan(f'commit {short} {path}', block)
+            elif (path, blob) not in seen:
+                seen.add((path, blob))
+                scan(f'commit {short} {path}', text_lines(git('cat-file', 'blob', blob)))
     matches = list(dict.fromkeys(matches))
     for match in matches:
         print(f'LEAK     {match}')

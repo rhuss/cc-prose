@@ -32,13 +32,14 @@ Details, each with a test:
 | Markers of ordered lists | ignored |
 | Bare URLs | removed like link targets |
 | `I/O`, Roman `I` after a noun such as "Part I" | not first person |
+| A code fence around the whole rewrite, a fence that was never closed, or a fence that repeats prose of the source | removed, the text inside is checked |
 | `expect_unchanged: true` | rewrite must equal the source except for whitespace at the ends and straight or curly marks |
 
 Warnings are printed and counted separately. They do not change the exit status.
 
 ## leaks
 
-- Compares every run of eight consecutive normalized words (lowercase, letters and digits only) from the private texts with all tracked files, all staged content, and the messages and patches' added lines of commits in `<base>..HEAD` (default `main`).
+- Compares every run of eight consecutive normalized words (lowercase, letters and digits only) from the private texts with all tracked files, all staged content, and the messages and all added or changed file versions of commits in `<base>..HEAD` (default `main`). Text is normalized (NFKC) first, and UTF-16 is recognized by its byte order mark.
 - Also takes extra private sources with `--private <path>` (repeatable).
 - Prints file (or commit) and line only. Exit status: 0 no match, 1 match, 2 nothing to compare.
 - Private texts are only `eval/local/cases/*/source.md`, `eval/local/runs/**/*.md` and `--private` files. Other files in the local folder (upstream material, public rewrites) are not private.

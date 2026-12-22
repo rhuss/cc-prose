@@ -137,14 +137,18 @@ class PackagingTests(unittest.TestCase):
             'upstream_repo', 'last_sync_commit', 'last_sync_version', 'last_sync_date', 'upstream_file',
             'snapshot_file', 'catalog_file', 'local_file', 'local_version', 'based_on'})
         self.assertRegex(tracking['last_sync_commit'], r'^[0-9a-f]{7,40}$')
-        self.assertEqual((tracking['last_sync_version'], tracking['local_version'], tracking['based_on']),
-                         ('5.0.2', '3.0.0', 'based on upstream 5.0.2'))
+        for field in ('last_sync_version', 'local_version'):
+            self.assertRegex(tracking[field], r'^\d+\.\d+\.\d+$')
+        self.assertEqual(tracking['based_on'], f"based on upstream {tracking['last_sync_version']}")
         for field in ('snapshot_file', 'catalog_file', 'local_file'):
             self.assertTrue((ROOT / tracking[field]).is_file(), field)
         self.assertIn(f"version: \"{tracking['last_sync_version']}\"", (ROOT / tracking['snapshot_file']).read_text())
         humanizer = (ROOT / tracking['local_file']).read_text()
         self.assertIn(f"version: {tracking['local_version']}\n", humanizer)
-        self.assertIn(tracking['based_on'], humanizer)
+        self.assertIn(f'based_on: "{tracking["based_on"]}"', humanizer)
+        version = tracking['last_sync_version']
+        self.assertIn(f'(https://github.com/blader/humanizer) {version} (MIT)', humanizer)
+        self.assertIn(f'[humanizer {version}]', (ROOT / tracking['catalog_file']).read_text())
         sync = (ROOT / 'prose/commands/update-humanizer.md').read_text()
         self.assertIn('writable cc-prose checkout', sync)
         self.assertNotIn('cp prose/skills/humanizer', sync)

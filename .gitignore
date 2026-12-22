@@ -10,3 +10,6 @@
 __pycache__/
 *.pyc
 node_modules/
+
+# Unpublished evaluation texts and their rewrites
+/eval/local/

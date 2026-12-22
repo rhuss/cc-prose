@@ -10,11 +10,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `/eval/local/` to `.gitignore` and verify with `git check-ignore` (use `git check-ignore -v`; the matching source has to be `.gitignore`, because `.git/info/exclude` already covers the folder on this machine)
+- [X] T001 Add `/eval/local/` to `.gitignore` and verify with `git check-ignore` (use `git check-ignore -v`; the matching source has to be `.gitignore`, because `.git/info/exclude` already covers the folder on this machine)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Store the unmodified upstream text as `prose/knowledge-base/upstream/humanizer-SKILL.md` and its MIT notice as `prose/knowledge-base/upstream/LICENSE` (byte-identical copies from `eval/local/material/up/`)
+- [X] T002 Store the unmodified upstream text as `prose/knowledge-base/upstream/humanizer-SKILL.md` and its MIT notice as `prose/knowledge-base/upstream/LICENSE` (byte-identical copies from `eval/local/material/up/`)
 
 ## Phase 3: User Story 1 - Compare rewrites before and after a change (P1)
 

@@ -278,7 +278,7 @@ The pre-validator derives the severity from the strength of the entry:
 
 ### Stoplist
 
-The stoplist is a constitutional rule: words on it never appear in output, regardless of context or voice. Stoplists cascade (global + project are combined). Edit your stoplist at `.style/stoplist.txt` or `~/.claude/style/stoplist.txt`.
+The stoplist is a constitutional rule: words on it never appear in output, regardless of voice. Only quotations, titles, names, code and link targets are left as they are. Stoplists cascade (global + project are combined). Edit your stoplist at `.style/stoplist.txt` or `~/.claude/style/stoplist.txt`.
 
 ## Configuration
 

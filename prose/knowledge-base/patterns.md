@@ -16,6 +16,8 @@ These rules take precedence over every pattern and every voice setting.
 - **Actions:** Keep requests, deadlines, conditions, exceptions and warnings.
 - **Nothing invented:** Do not add facts, examples, numbers, benefits, events or experiences. If a passage lacks detail, simplify it or ask. Add a fact only when the user asks for one. Spelling out what the text already implies is fine, for example the deadline that follows from an arrival time and a notice period.
 - **Code and data:** Do not touch code, commands, paths, URLs, link targets, metadata and data.
+- **Writing samples:** Use a sample for style only. The people, events, opinions, numbers and experiences in it belong to another text. Do not carry them over.
+- **Differs from upstream:** Upstream lets the editor add a fact known to be true, and leaves dashes in titles alone. Both are excluded here on purpose.
 
 When generating, the user's request and the supplied material take the place of the source text. Established knowledge about the topic is fine there. Made-up specifics are not: no invented figures, names, quotations, sources, events or experiences.
 
@@ -30,7 +32,7 @@ First person, opinions, reactions, humor and emotion need a basis. Any one of th
 
 "We" and "let's" count as first person. Without a basis, follow the source and its genre. Plain, neutral prose is fine.
 
-A voice chosen by auto-detection is not a basis. It sets formality and rhythm only. Ignore its settings for first person, opinions, humor and emotion, and its signature phrases.
+A voice chosen by auto-detection is not a basis. It sets formality and rhythm only: choice of words, contractions, sentence length and its variation, paragraph length. Ignore every other setting, including first person, opinions, humor, emotion, personal experience, confidence, directness, specificity, opening style, self-correction and signature phrases.
 
 A writing sample overrides the patterns below, except `dashes`. A voice profile, including its signature phrases, does not override them. Neither overrides Protect or the project's stoplist.
 
@@ -40,7 +42,7 @@ For check reports:
 
 | Severity | Applies to |
 |---|---|
-| CRITICAL | `chatbot-residue`, `knowledge-limits`, and every stoplist word |
+| CRITICAL | `chatbot-residue`, `knowledge-limits`, and every stoplist word outside quotations, titles, names, code and link targets |
 | HIGH | every other `strong` pattern |
 | MEDIUM | a `weak alone` pattern with at least one other pattern in the same paragraph, and `ai-vocabulary` with three or more different words of the entry in one paragraph |
 | LOW | a `weak alone` pattern that is alone in its paragraph |
@@ -49,7 +51,7 @@ A passage counts once, for the entry that matches it best.
 
 ## Not reliable on their own
 
-None of these shows by itself that a text is AI-written. Do not report one that matches no entry. A single match of a `weak alone` entry is reported as LOW at most:
+None of these shows by itself that a text is AI-written. Do not report one that matches no entry. A `weak alone` match with no other pattern in its paragraph is reported as LOW at most:
 
 - Perfect grammar and a consistent style. Many writers are professionals or have an editor.
 - A mix of casual and formal registers.
@@ -225,6 +227,7 @@ These point to a person. Leave them alone when editing, and do not fake them. On
 - **Group:** C
 - **Upstream:** 12
 - **Strength:** weak alone
+- **Differs from upstream:** The word list is longer, and three or more different words in one paragraph count as MEDIUM.
 - **Detect:** These words, above all several of them together: additionally, align with, comprehensive, crucial, delve, emphasize, enduring, enhance, facilitate, foster, garner, harness, highlight (verb), interplay, intricate, key (adjective), landscape (figurative), leverage, meaningful, meticulous, paramount, pivotal, quietly, robust, showcase, tapestry, testament, underscore, utilize, valuable, vibrant.
 - **Keep:** A precise technical term, a literal use ("I turned the key quietly"), a word the writer likes.
 - **Fix:** Use the plain word, or cut the empty praise.
@@ -422,7 +425,7 @@ These point to a person. Leave them alone when editing, and do not fake them. On
 
 ## L. Local patterns
 
-These have no counterpart upstream.
+These are maintained here. Upstream names the openers of `hook-openers` under its pattern 4. The others have no counterpart there.
 
 ### hook-openers: Conversational hook openers
 

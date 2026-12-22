@@ -690,7 +690,7 @@ Synthesize a prose description that captures the voice's emotional quality and u
 
 ## Measurement Computation
 
-After extracting all human-readable parameters, compute the `measurements` section from the corpus. This section provides numeric targets that the self-audit subagent uses to validate generated content.
+After extracting all human-readable parameters, compute the `measurements` section from the corpus. This section provides numeric targets that the measurement validation of the writing skills uses to check generated content.
 
 ### Step: Compute Measurements
 
@@ -773,7 +773,7 @@ Compute `sample_confidence` based on total corpus word count:
 | 1000-5000 words | medium |
 | > 5000 words | high |
 
-When `sample_confidence` is `low`, the self-audit subagent treats measurement targets as advisory (relaxed thresholds).
+When `sample_confidence` is `low`, the measurement validation treats measurement targets as advisory (relaxed thresholds).
 
 ### Edge Cases in Measurement Computation
 
@@ -1118,7 +1118,7 @@ avoid_phrases:
   - "Obviously"
 
 # Measurements (computed from corpus analysis, not manually set)
-# These numeric targets are used by the self-audit subagent to validate
+# These numeric targets are used by the writing skills to validate
 # generated content against the author's actual writing patterns.
 measurements:
   sentence_length_mean: [value]         # Mean words per sentence

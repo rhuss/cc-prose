@@ -17,7 +17,7 @@ SC-007 is not scored. The blind comparison is handed over outside the repository
 
 Before the fixes the score was 85% (34 of 40). The first check did not see this. The review agents found the gaps in FR-005, FR-006, FR-008, FR-013 and FR-023.
 
-**Open deviation (minor):** FR-012 keeps a not-X-but-Y sentence only for a stated belief, the catalog also for a likely assumption. This is a candidate for a change of the spec.
+**Open deviation (minor):** FR-012 keeps a not-X-but-Y sentence only for a stated belief, the catalog also for a likely assumption. Resolved: the maintainer confirmed the wording of the catalog, and the spec now says the same.
 
 **Extra features:** none.
 

@@ -28,6 +28,16 @@ Answered by the pipeline (oversight level `never`) with the recommended option.
 - Q: Does a writing sample or voice profile that uses dashes lift the dash ban? → A: No. A sample overrides other pattern rules, but not the dash ban, the Protect section or the ban on invented content.
 - Q: What happens to former categories that upstream 5.0.2 no longer has? → A: They stay as local entries (`weak alone`) where existing evaluation cases are annotated with them. That holds for filler phrases, synonym cycling and false ranges. Any other category without a home is recorded as retired with a reason.
 
+### Maintainer decisions on the finished branch, 2026-12-22
+
+Answered by the maintainer after the pipeline run. They win over anything in this document that says otherwise.
+
+- Q: Not-X-but-Y: is the wider wording in the catalog right? → A: Yes, the wording stays. A sentence may stay when it corrects something that was stated, and also when it corrects what the reader is likely to assume (FR-012).
+- Q: Do filler phrases, synonym cycling and false ranges stay, although upstream dropped them? → A: Yes, as local `weak alone` entries.
+- Q: The pre-validator still scores a "you" and "we" balance, signposting and summaries, which the generator now avoids. Relax it? → A: Yes. It takes no points off for what the generator does on purpose (FR-019).
+- Q: Does a voice named in the request come before the configured project voice? → A: Yes. The order is writing sample, named voice, configured voice, then auto-detection or the default (FR-014).
+- Q: The new humanizer still cuts the "busy Monday" scene in upstream case 17, although the rule lets it stay. Is that acceptable? → A: Accepted for now. The maintainer judges it in the blind read (SC-007), so the rule and the rewrite stay as they are until then.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare rewrites before and after a change (Priority: P1)
@@ -62,7 +72,7 @@ A writer hands over a draft and gets it back without AI idioms. The rewrite keep
 2. **Given** a text that already reads well, **When** it is humanized, **Then** it may come back unchanged.
 3. **Given** pasted text, **When** it is humanized, **Then** the answer is only the finished text. Findings and change notes appear on request.
 4. **Given** "We didn't lose the backups. We lost the keys.", **When** it is humanized, **Then** it stays as it is.
-5. **Given** a not-X-but-Y sentence whose negative half corrects nothing that was stated, **When** it is humanized, **Then** it becomes a direct claim.
+5. **Given** a not-X-but-Y sentence whose negative half corrects nothing that was stated and nothing the reader is likely to assume, **When** it is humanized, **Then** it becomes a direct claim.
 6. **Given** a text under 500 words and no request for an audit, **When** it is humanized, **Then** no separate audit worker is started.
 7. **Given** an explicit voice profile that asks for opinions or first person, **When** a text is humanized, **Then** the profile is applied, and facts, numbers and quotations are still protected.
 
@@ -82,6 +92,8 @@ A writer generates a text, checks it and rewrites it. All three steps use the sa
 2. **Given** the catalog file is missing, **When** a skill runs, **Then** it reports the path and asks for a reinstall. It does not continue from memory.
 3. **Given** a finding in a check report, **When** the severity is assigned, **Then** it follows from the catalog entry's strength by a documented rule.
 4. **Given** an automatically detected voice, **When** content is generated, **Then** the voice affects formality and rhythm only.
+5. **Given** a generated text without "we", announcements or a summary, **When** it is checked and nobody asked for these, **Then** it loses no points for that and the report does not suggest adding them.
+6. **Given** a project with a configured voice, **When** the request names another voice, **Then** the named voice is used.
 
 ---
 
@@ -138,7 +150,7 @@ The maintainer learns that upstream released a new version. The update workflow 
 - **FR-011**: The catalog MUST hold a Protect section that takes precedence over every pattern and voice parameter: quotations copied exactly; names, numbers, dates, counts, rankings and attributions kept; uncertainty and the writer's conclusions kept; requests and deadlines kept.
 - **FR-012**: The catalog MUST contain these house rules:
   - em and en dashes are banned in output, including ranges and scores, except inside quotations and in code, commands, paths and link targets. A writing sample or voice profile does not lift the ban. The entry is `strong`, unlike upstream;
-  - not-X-but-Y is rewritten unless it corrects a stated belief, and the upstream backups-and-keys example is listed under Keep;
+  - not-X-but-Y is rewritten unless it corrects something that was stated or that the reader is likely to assume, and the upstream backups-and-keys example is listed under Keep;
   - conversational hook openers and fake temporal anchors are local patterns;
   - triads are also counted across the whole text;
   - the "here's the twist/kicker" fillers belong to the staged run-up;
@@ -149,12 +161,12 @@ The maintainer learns that upstream released a new version. The update workflow 
 
 **Skills**
 
-- **FR-014**: First person and opinions MUST be added only on the basis of an explicit voice profile, a writing sample, a user request, or a source that already has them. A profile is explicit when the user names it in the request or it is configured for the project with a concrete voice. A voice chosen by auto-detection is not explicit: it MUST set formality and rhythm only, and its first-person, opinion, humor and emotion settings are ignored. General generator rules (such as a target share of "we") MUST NOT introduce first person without one of these bases.
+- **FR-014**: First person and opinions MUST be added only on the basis of an explicit voice profile, a writing sample, a user request, or a source that already has them. A profile is explicit when the user names it in the request or it is configured for the project with a concrete voice. A writing sample comes first, then a voice named in the request, then the configured project voice. A voice chosen by auto-detection is not explicit: it MUST set formality and rhythm only, and its first-person, opinion, humor and emotion settings are ignored. General generator rules (such as a target share of "we") MUST NOT introduce first person without one of these bases.
 - **FR-015**: The humanizer MUST follow the upstream 5.0.2 workflow (start with the reader, how to edit, what to return), read its patterns from the catalog, and keep the harness portability note, the voice calibration, the profile validation, format detection and measurement sections. Measurement validation runs whenever a profile has measurements, whether or not the audit runs.
 - **FR-016**: The humanizer's personality section MUST go away. The voice-profile parameter rules it holds MUST move to the voice-profile part and stay in force, subject to the Protect section: no confidence setting removes or adds uncertainty about facts or conclusions, and no specificity setting invents detail. Examples and leftover instructions in all skills, including the voice-architect, MUST match the new rules.
 - **FR-017**: By default the humanizer MUST return only the finished text. Findings and change notes are given on request. Warnings about an unusable sample or profile, and the note that an audit ran without a separate worker, may appear outside the finished text. The rewrite command with a file path, or a request that consists of nothing but a file path, edits that file and gives a short report.
 - **FR-018**: In humanizer and content-generator, the separate self-audit worker MUST run only when the draft has 500 words or more (code blocks and metadata not counted), or on request. The audit criterion that flags an evenly neutral tone MUST be removed. An audit finding MUST NOT be fixed by adding content the source lacks.
-- **FR-019**: The pre-validator MUST take its pattern list and its false-positive guidance from the catalog and derive severity from strength: `strong` is HIGH; `weak alone` is LOW when alone in a paragraph and MEDIUM next to another pattern, or when three or more different words of the AI vocabulary entry meet in one paragraph. This rule replaces the former isolation and cluster rules, so scores of single strong findings go down compared with before. Chatbot residue, knowledge-limit disclaimers and stoplist words stay CRITICAL. The report of human writing signals, the other phases and the point values stay unchanged, with one exception: for an auto-detected voice, the voice phase checks formality and rhythm only.
+- **FR-019**: The pre-validator MUST take its pattern list and its false-positive guidance from the catalog and derive severity from strength: `strong` is HIGH; `weak alone` is LOW when alone in a paragraph and MEDIUM next to another pattern, or when three or more different words of the AI vocabulary entry meet in one paragraph. This rule replaces the former isolation and cluster rules, so scores of single strong findings go down compared with before. Chatbot residue, knowledge-limit disclaimers and stoplist words stay CRITICAL. The report of human writing signals, the other phases and the point values stay unchanged, with two exceptions. For an auto-detected voice, the voice phase checks formality and rhythm only. No category takes points off for what the generator avoids on purpose: missing "we" or an uneven balance of "you" and "we", missing signposts, previews or announcements, and a missing summary. The balance counts only under Voice, with an explicit profile that sets a ratio and allows first person. Signposts and summaries count only when the user or the project's style rules ask for them.
 - **FR-020**: The content-generator MUST take its prevention rules from the catalog, apply only the voice profile instead of injecting personality, and align its rule on preserving human signals with the catalog's Keep notes.
 - **FR-021**: The humanizer MUST carry version 3.0.0 and the statement "based on upstream 5.0.2" in its metadata, and the sync tracking file MUST state the same. The plugin version MUST stay unchanged.
 

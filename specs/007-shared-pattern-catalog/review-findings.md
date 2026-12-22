@@ -55,7 +55,7 @@ Fixed: the dash ban in the generator sounded conditional; house rules outside th
 
 ## Spec evolution candidate
 
-FR-012 and scenario 5 of User Story 2 keep a not-X-but-Y sentence only when it corrects a stated belief. The catalog also keeps one that corrects what the reader is likely to assume. The backups-and-keys example, which the spec requires under Keep, needs this wider reading. The maintainer should confirm the wording.
+FR-012 and scenario 5 of User Story 2 keep a not-X-but-Y sentence only when it corrects a stated belief. The catalog also keeps one that corrects what the reader is likely to assume. The backups-and-keys example, which the spec requires under Keep, needs this wider reading. The maintainer confirmed the wording of the catalog, and the spec now says the same.
 
 ## Notes
 

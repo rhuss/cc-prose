@@ -26,7 +26,7 @@ Answered by the pipeline (oversight level `never`) with the recommended option.
 - Q: How does strength translate to severity in a check report? → A: `strong` is HIGH. `weak alone` is LOW when it stands alone in a paragraph, and MEDIUM when at least one other pattern occurs in the same paragraph. Chatbot residue, knowledge-limit disclaimers and stoplist words are CRITICAL.
 - Q: What is counted for the 500-word limit of the self-audit? → A: The words of the draft, without code blocks and metadata.
 - Q: Does a writing sample or voice profile that uses dashes lift the dash ban? → A: No. A sample overrides other pattern rules, but not the dash ban, the Protect section or the ban on invented content.
-- Q: What happens to former categories that upstream 5.0.2 no longer has? → A: Synonym cycling stays as a local entry because an evaluation case covers it. False ranges are retired and recorded as such.
+- Q: What happens to former categories that upstream 5.0.2 no longer has? → A: They stay as local entries (`weak alone`) where existing evaluation cases are annotated with them. That holds for synonym cycling and false ranges. Any other category without a home is recorded as retired with a reason.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -116,22 +116,27 @@ The maintainer learns that upstream released a new version. The update workflow 
 
 **Regression set**
 
-- **FR-001**: The evaluation set MUST gain the two published blog texts (T2, T3) and the 19 upstream test cases, in the existing case format.
+- **FR-001**: The evaluation set MUST gain the two published blog texts (T2, T3) and the 19 upstream test cases. The existing case format stays valid. New cases may add fields for origin, verdict, expected direction and exceptions. The **regression set** means these 21 public cases plus the three local ones. The 15 older cases are not part of it.
 - **FR-002**: Each new case MUST record its origin, the blind verdict (current, upstream, tie, or none) and the expected direction. The nine upstream cases without a verdict MUST say so and carry upstream's own check only.
-- **FR-003**: The three unpublished texts (T1, T4, T5) MUST NOT appear, whole or quoted, in any committed file or commit message. They MUST live in a local folder that version control ignores, and the check MUST include them when the folder is present.
+- **FR-003**: The three unpublished texts (T1, T4, T5) MUST NOT appear, whole or quoted, in any committed file, commit message, pull request text or report. They MUST live in a local folder that a committed ignore rule excludes, and the check MUST include them when the folder is present. The same holds for their rewrites. The blind comparison (SC-007) is handed over outside the repository.
 - **FR-004**: Files taken from upstream (test cases and the stored copy) MUST be accompanied by upstream's MIT notice.
-- **FR-005**: A check MUST detect, per rewrite: added first person (singular and plural separately), em or en dashes outside quotations and code, added or dropped numbers, and altered quotations. It MUST need nothing beyond a standard Python installation, and it MUST end with a failure status when a case fails or is missing.
-- **FR-006**: The check MUST offer a leak test that compares the local unpublished texts, when present, with all tracked and staged files and reports the location of a match without printing the text.
-- **FR-007**: Rewrites of the regression set by the unchanged humanizer and by the changed one MUST be made by fresh workers and stored for comparison. Rewrites of unpublished texts stay in the local folder.
-- **FR-008**: The evaluation description MUST drop the voice-announcement judge, and the naturalness judge MUST NOT reward first person or opinions unless the case asks for them by an explicit voice or the source has them.
+- **FR-005**: A check MUST detect the following per rewrite. It MUST need nothing beyond a standard Python installation, and it MUST end with a failure status when a case fails or is missing.
+  - Added first person, singular and plural separately, outside quotations.
+  - Em or en dashes, and spaced double hyphens, outside quotations, code and link targets.
+  - Added or dropped numbers: digits and the number words from two to twelve, compared by value as a set. "one", ordinals and "once/twice" are not counted, because they are ordinary words.
+  - Altered quotations: the text between the quotation marks is compared, and the style of the marks is ignored. A dropped quotation of one or two words is a warning only.
+  - Exceptions listed in the case, per rule.
+- **FR-006**: The check MUST offer a leak test that compares the local unpublished texts and their rewrites, when present, with all tracked and staged files and with the commit messages of the branch. A match is a run of eight consecutive normalized words. The test reports the location and does not print the text.
+- **FR-007**: Rewrites of the regression set by the unchanged humanizer and by the changed one MUST be made by fresh workers and stored for comparison. The baseline MUST be made with the skill text as it was before this change. Rewrites of unpublished texts stay in the local folder.
+- **FR-008**: The evaluation description MUST drop the voice-announcement judge. The naturalness judge MUST NOT reward first person or opinions unless the case asks for them by an explicit voice or the source has them. The judge for remaining AI patterns MUST ignore text inside quotations.
 
 **Catalog**
 
-- **FR-009**: There MUST be exactly one pattern catalog in the plugin, holding for each pattern: a stable slug, group, upstream number(s) or `local`, strength (`strong` or `weak alone`), what to detect, what to keep, how to fix, and what to do when generating. Labels MUST be consistent enough for a script to read them.
+- **FR-009**: There MUST be exactly one pattern catalog in the plugin (`prose/knowledge-base/patterns.md`), holding for each pattern: a stable slug, group, upstream number(s) or `local`, strength (`strong` or `weak alone`), what to detect, what to keep, how to fix, and what to do when generating. Labels MUST be consistent enough for a script to read them.
 - **FR-010**: Every one of upstream's 26 patterns MUST map to at least one entry. Every one of the 34 former categories MUST map to an entry or be recorded as retired with a reason.
 - **FR-011**: The catalog MUST hold a Protect section that takes precedence over every pattern and voice parameter: quotations copied exactly; names, numbers, dates, counts, rankings and attributions kept; uncertainty and the writer's conclusions kept; requests and deadlines kept.
 - **FR-012**: The catalog MUST contain these house rules:
-  - em and en dashes are banned in output, including ranges and scores, except inside quotations and in code, commands, paths and link targets. A writing sample or voice profile does not lift the ban;
+  - em and en dashes are banned in output, including ranges and scores, except inside quotations and in code, commands, paths and link targets. A writing sample or voice profile does not lift the ban. The entry is `strong`, unlike upstream;
   - not-X-but-Y is rewritten unless it corrects a stated belief, and the upstream backups-and-keys example is listed under Keep;
   - conversational hook openers and fake temporal anchors are local patterns;
   - triads are also counted across the whole text;
@@ -143,24 +148,24 @@ The maintainer learns that upstream released a new version. The update workflow 
 
 **Skills**
 
-- **FR-014**: First person and opinions MUST be added only on the basis of an explicit voice profile, a writing sample, a user request, or a source that already has them. An automatically detected voice MUST set formality and rhythm only.
-- **FR-015**: The humanizer MUST follow the upstream 5.0.2 workflow (start with the reader, how to edit, what to return), read its patterns from the catalog, and keep the harness portability note, the voice calibration, the profile validation, format detection and measurement sections.
-- **FR-016**: The humanizer's personality section MUST go away. The voice-profile parameter rules it holds MUST move to the voice-profile part and stay in force, subject to the Protect section.
-- **FR-017**: By default the humanizer MUST return only the finished text. Findings and change notes are given on request. A request to rewrite a file edits that file and gives a short report.
+- **FR-014**: First person and opinions MUST be added only on the basis of an explicit voice profile, a writing sample, a user request, or a source that already has them. A profile is explicit when the user names it in the request or it is configured for the project with a concrete voice. A voice chosen by auto-detection is not explicit: it MUST set formality and rhythm only, and its first-person, opinion, humor and emotion settings are ignored. General generator rules (such as a target share of "we") MUST NOT introduce first person without one of these bases.
+- **FR-015**: The humanizer MUST follow the upstream 5.0.2 workflow (start with the reader, how to edit, what to return), read its patterns from the catalog, and keep the harness portability note, the voice calibration, the profile validation, format detection and measurement sections. Measurement validation runs whenever a profile has measurements, whether or not the audit runs.
+- **FR-016**: The humanizer's personality section MUST go away. The voice-profile parameter rules it holds MUST move to the voice-profile part and stay in force, subject to the Protect section: no confidence setting removes or adds uncertainty about facts or conclusions, and no specificity setting invents detail. Examples and leftover instructions in all skills MUST match the new rules.
+- **FR-017**: By default the humanizer MUST return only the finished text. Findings and change notes are given on request. Warnings about an unusable sample or profile may appear outside the finished text. The rewrite command with a file path edits that file and gives a short report.
 - **FR-018**: In humanizer and content-generator, the separate self-audit worker MUST run only when the draft has 500 words or more (code blocks and metadata not counted), or on request. The audit criterion that flags an evenly neutral tone MUST be removed. An audit finding MUST NOT be fixed by adding content the source lacks.
-- **FR-019**: The pre-validator MUST take its pattern list and detection guidance from the catalog and derive severity from strength: `strong` is HIGH; `weak alone` is LOW when alone in a paragraph and MEDIUM next to another pattern. Chatbot residue, knowledge-limit disclaimers and stoplist words stay CRITICAL. Its other phases and the scoring stay unchanged.
+- **FR-019**: The pre-validator MUST take its pattern list and its false-positive guidance from the catalog and derive severity from strength: `strong` is HIGH; `weak alone` is LOW when alone in a paragraph and MEDIUM next to another pattern. This rule replaces the former isolation and cluster rules, so scores of single strong findings go down compared with before. Chatbot residue, knowledge-limit disclaimers and stoplist words stay CRITICAL. The report of human writing signals, the other phases and the point values stay unchanged.
 - **FR-020**: The content-generator MUST take its prevention rules from the catalog, apply only the voice profile instead of injecting personality, and align its rule on preserving human signals with the catalog's Keep notes.
 - **FR-021**: The humanizer MUST carry version 3.0.0 and the statement "based on upstream 5.0.2" in its metadata, and the sync tracking file MUST state the same. The plugin version MUST stay unchanged.
 
 **Upstream sync**
 
-- **FR-022**: The plugin repository MUST store an unmodified copy of the upstream 5.0.2 skill text as the reference for the next comparison.
-- **FR-023**: The update workflow MUST compare new upstream text with the stored copy, report changes per upstream pattern with the affected catalog entries, propose edits for approval, and refresh the stored copy and tracking file only afterwards. Dry-run writes nothing.
+- **FR-022**: The plugin repository MUST store an unmodified copy of the upstream 5.0.2 skill text (`prose/knowledge-base/upstream/humanizer-SKILL.md`) as the reference for the next comparison.
+- **FR-023**: The update workflow MUST compare new upstream text with the stored copy, report changes per upstream pattern with the affected catalog entries, propose edits for approval, and refresh the stored copy and tracking file only afterwards. Added, removed or renumbered upstream patterns are reported as unmapped. On a failed fetch or a missing stored copy it stops without writing. Dry-run writes nothing. The existing upstream check script MUST work with the new tracking file.
 - **FR-024**: The tracking file MUST record the synced upstream commit and version. The list of local additions is replaced by the catalog's local entries and house rules.
 
 **Documentation**
 
-- **FR-025**: Category counts ("24", "33", "34") in user documentation, commands and skills MUST be replaced by references to the catalog, and descriptions of personality injection MUST match the new behavior. Historical reports stay as they are.
+- **FR-025**: Category counts ("24", "33", "34") in user documentation, commands, skills, the evaluation description and the project instructions MUST be replaced by references to the catalog, and descriptions of personality injection and change summaries MUST match the new behavior. Historical reports, old specs and old evaluation runs stay as they are.
 
 ### Key Entities
 
@@ -180,7 +185,7 @@ The maintainer learns that upstream released a new version. The update workflow 
 - **SC-004**: The new humanizer has no more mechanical findings than the baseline on any single case.
 - **SC-005**: The upstream backups-and-keys case comes back unchanged.
 - **SC-006**: The leak test finds no unpublished text in the committed files.
-- **SC-007**: The maintainer receives a blind old-against-new comparison with a separate key and can judge it without any further preparation.
+- **SC-007**: The maintainer receives a blind old-against-new comparison with a separate key and can judge it without any further preparation. This is also the check for invented content, which no script can find reliably.
 - **SC-008**: All existing automated tests that still describe intended behavior pass, and checks for the catalog structure are part of them.
 
 ## Out of Scope
@@ -194,5 +199,5 @@ The maintainer learns that upstream released a new version. The update workflow 
 
 - Rewrites are not deterministic. One run per version is enough for the comparison, because the maintainer's blind read is the final judge.
 - The maintainer's upstream preferences from the blind comparison are recorded as directions, not as exact expected outputs.
-- Former categories that upstream dropped are kept only where an existing evaluation case covers them: synonym cycling stays as a local entry, false ranges are retired.
-- If only an abbreviated upstream commit id is available, the tracking file may hold it, and comparisons accept it as a prefix.
+- Former categories that upstream dropped are kept only where an existing evaluation case covers them (synonym cycling and false ranges).
+- The full upstream commit id cannot be looked up in the build environment, only the abbreviated one (`772ddef`). The tracking file holds the abbreviated id, and comparisons accept it as a prefix.

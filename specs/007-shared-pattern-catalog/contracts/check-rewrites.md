@@ -2,7 +2,7 @@
 
 ```text
 python3 scripts/check-rewrites.py check --run <name> [--baseline <name>]
-python3 scripts/check-rewrites.py leaks [--base <branch>]
+python3 scripts/check-rewrites.py leaks [--base <branch>] [--private <path>]...
 ```
 
 ## check
@@ -11,10 +11,10 @@ python3 scripts/check-rewrites.py leaks [--base <branch>]
 - Rewrites: `eval/runs/<name>/<case>.md`, for local cases `eval/local/runs/<name>/<case>.md`.
 - Prints one line per case (`PASS`, `FAIL`, `MISSING`) with rule and detail. For local cases it prints the rule and a count, never text from the source or the rewrite.
 - Without the local folder it prints one note and goes on.
-- With `--baseline` it also prints the number of failures, warnings and first-person words per case in both runs and marks cases that got worse.
+- With `--baseline` it also prints the number of failures, warnings and first-person words per case in both runs and marks cases with more failures as worse. Cases with only more warnings are marked "review".
 - Exit status: 0 when all cases pass, 1 on a failed or missing case or, with `--baseline`, a case with more failures than the baseline, 2 on wrong usage or an unreadable case.
 
-Failures: `first_person_singular`, `first_person_plural`, `dashes`, `numbers_added`, `numbers_dropped`, `quotes`, as defined in FR-005. Rules named under `allow` are skipped. Code blocks, inline code and link targets are removed before the dash, number and first-person rules. Quotations are double-quoted (straight or curly) spans, and single-quoted spans of three or more words that are not apostrophes. A quotation must not cross a blank line. A quotation in the rewrite whose text does not occur in the source counts as altered.
+Failures: `first_person_singular`, `first_person_plural`, `dashes`, `numbers_added`, `numbers_dropped`, `quotes`, `unchanged` (only with `expect_unchanged`), as defined in FR-005. Rules named under `allow` are skipped. Code blocks, inline code and link targets are removed before the dash, number and first-person rules. Quotations are double-quoted (straight or curly) spans, and single-quoted spans of three or more words that are not apostrophes. A quotation must not cross a blank line. A quotation in the rewrite whose text does not occur in the source counts as altered.
 
 Details, each with a test:
 
@@ -24,7 +24,9 @@ Details, each with a test:
 | Punctuation at the edge of a quotation (moved inside or outside the marks) | ignored |
 | Quoted words kept, marks removed | warning |
 | Quotation of one or two words dropped | warning; longer ones fail |
-| Digits attached to letters or `$` (`$A$1`, `v2`, `K8s`) | not a number |
+| Digits directly after a letter (`v2`, `K8s`) or in a cell reference (`$A$1`, `A1`) | not a number |
+| Prices and numbers with units (`$500`, `5ms`, `2GB`, `10x`) | numbers |
+| Numbers inside quotations | left to the `quotes` rule, removed before the number rule on both sides |
 | Number words | two to ninety-nine including hyphenated ones, plus hundred, thousand, million as multipliers |
 | `25%`, `25 %`, `25 percent` | same value |
 | Markers of ordered lists | ignored |

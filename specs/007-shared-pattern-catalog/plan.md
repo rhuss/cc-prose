@@ -42,10 +42,10 @@ scripts/check-rewrites.py                    # mechanical check and leak test
 scripts/check-upstream-changes.sh            # accepts an abbreviated commit id
 prose/knowledge-base/patterns.md             # the catalog
 prose/knowledge-base/upstream/humanizer-SKILL.md, LICENSE
-prose/skills/{humanizer,pre-validator,content-generator}/SKILL.md
+prose/skills/{humanizer,pre-validator,content-generator,voice-architect}/SKILL.md
 prose/commands/{rewrite,write,check,update-humanizer}.md
 prose/knowledge-base/voice-autodetect.md
-prose/docs/{harnesses,help,tutorial}.md, README.md, CLAUDE.md
+prose/docs/{harnesses,help,tutorial}.md, README.md, CLAUDE.md, AGENTS.md, Makefile
 prose/.humanizer-sync
 docs/sync-reports/sync-2026-12-22.md         # includes the category mapping
 tests/test_check_rewrites.py, tests/test_catalog.py, tests/test_multi_harness.py

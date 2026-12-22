@@ -182,8 +182,8 @@ The maintainer learns that upstream released a new version. The update workflow 
 
 - **SC-001**: One place defines the patterns. None of the three skills holds a pattern list of its own.
 - **SC-002**: All 26 upstream patterns and all 34 former categories are accounted for.
-- **SC-003**: Over the regression set, rewrites by the new humanizer have no added first person, no em or en dashes outside quotations, and no changed numbers or quotations, apart from the exceptions listed in the cases.
-- **SC-004**: The new humanizer has no more mechanical findings than the baseline on any single case.
+- **SC-003**: Over the regression set, rewrites by the new humanizer have no added first person, no em or en dashes outside quotations, and no changed numbers or quotations, apart from the exceptions listed in the cases. Where the source already has first person, a higher count is a warning that is reviewed by reading.
+- **SC-004**: The new humanizer has no more failures in the mechanical check than the baseline on any single case.
 - **SC-005**: The upstream backups-and-keys case comes back unchanged.
 - **SC-006**: The leak test finds no unpublished text in the committed files and the commit messages of the branch.
 - **SC-007**: The maintainer receives a blind old-against-new comparison with a separate key and can judge it without any further preparation. This is also the check for invented content, which no script can find reliably.

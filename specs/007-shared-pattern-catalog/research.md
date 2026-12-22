@@ -20,7 +20,7 @@ Read from `raw.githubusercontent.com/blader/humanizer/772ddef` (`SKILL.md`, 408 
 
 ## Numbers
 
-- **Decision**: compare sets of values. Digits with separators, decimals and percent signs, plus the words two to twelve. "one", ordinals and "once/twice" are ignored.
+- **Decision**: compare sets of values. Digits with separators, decimals and percent signs, plus number words from two up. "one", ordinals and "once/twice" are ignored.
 - **Rationale**: "a single day" and "one day" are the same thing. Counting "one" produces noise.
 - **Consequence**: a rewrite that swaps two numbers passes. The blind read has to catch that.
 

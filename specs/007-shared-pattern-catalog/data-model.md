@@ -49,6 +49,8 @@
 | synonym-cycling | local | weak alone | 11 |
 | false-ranges | local | weak alone | 12 |
 
+Entries that must carry `Differs from upstream`: `not-x-but-y`, `one-line-closers`, `staged-run-up`, `forced-triads`, `dashes`, `inflated-significance`, `vague-connection`, `borrowed-authority`, `generic-scene`.
+
 One owner per phrase: scenes belong to `generic-scene` only and are excluded from `one-line-closers` and `inflated-significance`. "Honestly?", "Look", "Here's the thing" and one-word questions belong to `hook-openers` only and are excluded from `staged-run-up`. A passage counts once, for its best match.
 
 `generic-scene` sits in group C. Its Upstream field lists 2 and 13 because upstream handles it inside those patterns.

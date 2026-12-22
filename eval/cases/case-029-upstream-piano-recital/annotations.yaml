@@ -1,0 +1,11 @@
+origin: upstream-tests
+upstream_case: 12
+request: "Humanize this."
+verdict: upstream
+expected_direction:
+  - "Use plain, natural wording and keep the count and the order."
+  - "Add no sentence fragments and no punchline."
+upstream_check: "Keep the count and sequence. Don’t turn the repetitions into sentence fragments or add a punchline."
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.6

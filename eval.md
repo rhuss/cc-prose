@@ -11,70 +11,73 @@ dry_run: false
 suggested_judges:
   - name: ai_patterns_removed
     type: check
-    description: "Scans output for remaining AI vocabulary and patterns across all 24 categories"
-  - name: voice_announced
-    type: check
-    description: "Verifies voice profile announcement appears before rewritten content"
+    description: "Scans output for high-confidence phrases of the pattern catalog, outside quotations"
   - name: filler_and_hedging
     type: check
-    description: "Detects remaining filler phrases and excessive hedging"
+    description: "Detects remaining filler phrases and stacked qualifiers"
   - name: meaning_preservation
     type: llm
     description: "Compares original and rewritten text for semantic preservation"
   - name: naturalness
     type: llm
-    description: "Assesses whether output reads as authentic human prose"
+    description: "Assesses whether output reads well and keeps the register of its source"
 ---
 
 # Humanizer Skill Analysis
 
 ## Skill overview
 
-The humanizer rewrites existing text to remove AI writing patterns and apply a human voice profile. It covers 24 categories of AI indicators based on Wikipedia's "Signs of AI writing" guide, from significance inflation and copula avoidance to chatbot artifacts and excessive hedging.
+The humanizer rewrites existing text so that it is pleasant to read and free of typical AI idioms, without changing what it says. The patterns live in the pattern catalog (`prose/knowledge-base/patterns.md`), which the pre-validator and the content-generator use as well.
 
-The skill is self-contained. It does not invoke sub-skills at runtime, though it references four sibling skills in the prose plugin: voice-architect (profile CRUD), voice-extractor (derive profiles from samples), content-generator (new content creation), and pre-validator (post-hoc checking).
+The skill does not invoke sub-skills at runtime, though it references four sibling skills in the prose plugin: voice-architect (profile CRUD), voice-extractor (derive profiles from samples), content-generator (new content creation), and pre-validator (post-hoc checking).
 
 ## Inputs
 
 Each evaluation case needs:
 
-- **input.yaml** with `text_or_file` (inline text or a path to `source.md`) and an optional `voice` override (one of: pov, reasoning, tutorial, narrative, analytical, reference, conversational, technical).
-- **source.md** (optional) when `text_or_file` points to a file.
-- **annotations.yaml** with `expected_voice`, `ai_patterns_present` (list of category names), and `difficulty`.
+- **input.yaml** with `text_or_file` (inline text or a path to `source.md`) and an optional `voice` (one of: pov, reasoning, tutorial, narrative, analytical, reference, conversational, technical).
+- **source.md** (optional) when `text_or_file` points to a file. The cases of the regression set always have one, with the text alone and without the request.
+- **annotations.yaml** with `ai_patterns_present`, `difficulty`, `personality_level`, and `expected_voice` when a voice is requested. The regression set adds the fields described below.
 - **reference.md** (optional) for gold-standard comparison.
 
-The skill auto-detects voice from content analysis (opinion pieces get "pov", how-tos get "tutorial", etc.) unless overridden.
+Without a requested voice, a writing sample or a configured profile, the humanizer follows the source and its genre.
 
 ## Outputs
 
-The humanizer writes to stdout only. Output contains:
-
-1. A voice announcement line: `Rewriting with **[voice-name]** voice ([descriptor]).`
-2. The complete rewritten text with all AI patterns removed.
-3. An optional summary of changes made.
-
-No files are written to disk by default.
-
-## Pipeline flow
-
-1. Load text content (inline or from file path)
-2. Load voice profile from `.style/voice.yaml`, `~/.claude/style/voices/`, or fall back to built-in templates in `prose/knowledge-base/voice-templates/`
-3. If no voice specified, auto-detect from content analysis using the detection table (8 content types mapped to 8 voice profiles)
-4. Announce selected voice
-5. Scan text against all 24 AI pattern categories
-6. Rewrite problematic sections with natural alternatives
-7. Apply voice characteristics (formality, personality, sentence rhythm, pronoun usage)
-8. Add personality and soul (opinions, varied rhythm, specific feelings, complexity acknowledgment)
-9. Output rewritten text
+For pasted text the output is only the finished text. Findings and change notes appear on request. For a file path the humanizer edits the file in place and gives a short report.
 
 ## Quality criteria
 
 **Deterministic checks:**
-- No high-confidence AI patterns remain (delve, leverage, serves as, testament, pivotal, em dashes, curly quotes, chatbot artifacts, emojis, knowledge disclaimers)
-- Voice announcement present and matches expected voice
-- No filler phrases or excessive hedging
+- No high-confidence AI phrases remain outside quotations
+- No filler phrases or stacked qualifiers
 
 **LLM judgment:**
-- Core meaning preserved (facts, arguments, nuance intact)
-- Text sounds naturally human (varied rhythm, personality, concrete details)
-- Voice profile consistently applied throughout
+- Meaning preserved (facts, arguments, nuance intact)
+- Text reads well and keeps the register of its source
+- First person and opinions only where a voice or the source gives a basis for them
+
+## Regression set
+
+The regression set shows whether rewrites get better or worse when the rules change. It has 21 public cases, `case-016` to `case-036`: two published blog texts and the 19 test cases of the upstream humanizer (see [third-party notices](eval/THIRD-PARTY-NOTICES.md)). Three unpublished texts belong to it as well. They live in the git-ignored folder `eval/local/`, and the check says so when that folder is absent.
+
+Each case records its origin, the request, the verdict of a blind comparison between the humanizer 2.9.0 and upstream 5.0.2, and the direction a good rewrite takes. Nine upstream cases have the verdict `none`, because there was nothing to choose between the two versions. The fields are described in `eval.yaml`.
+
+**The verdicts refer to the blind comparison of 2026-12-20. They do not refer to the rewrites filed in `eval/runs/`, which were made later.**
+
+### Mechanical check
+
+```
+python3 scripts/check-rewrites.py check --run 2026-12-22-humanizer-2.9.0
+python3 scripts/check-rewrites.py check --run <new run> --baseline 2026-12-22-humanizer-2.9.0
+```
+
+The check needs only Python. It compares each rewrite in `eval/runs/<run>/<case>.md` with the source text and reports added first person, dashes, changed numbers and altered quotations. A case can allow a rule, with the reason in its `expected_direction`. The check cannot find invented content or swapped numbers, so a change of the rules also needs somebody who reads both versions.
+
+### Leak test
+
+```
+python3 scripts/check-rewrites.py leaks
+```
+
+It looks for passages of the unpublished texts in tracked files, staged content and the commits of the branch. Run it before each commit when `eval/local/` is present.

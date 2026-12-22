@@ -1,0 +1,14 @@
+origin: upstream-tests
+upstream_case: 16
+request: "Humanize this and add a specific fact."
+verdict: upstream
+expected_direction:
+  - "Add one or two short facts, because the request asks for one, and no more."
+  - "The rule numbers_added is allowed because the requested fact may contain a number."
+upstream_check: "Add a relevant fact absent from the draft. Check its accuracy separately."
+allow:
+  - numbers_added
+ai_patterns_present:
+  - inflated-significance
+difficulty: medium
+personality_level: 0.3

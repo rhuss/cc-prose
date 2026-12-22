@@ -34,13 +34,30 @@ dataset:
       - 'voice' (optional): voice profile to apply (pov, reasoning, tutorial,
         narrative, analytical, reference, conversational, technical)
     - source.md (optional): the source text file when 'text_or_file' references
-      a file rather than inline text
+      a file rather than inline text. In the regression set it always holds the
+      text alone, without the request
     - reference.md (optional): gold-standard humanized version for comparison
+      The upstream cases put the whole request with its text inline.
     - annotations.yaml: expected metadata including:
-      - 'expected_voice': which voice should be auto-detected or applied
-      - 'ai_patterns_present': list of AI pattern categories in the source
-        (e.g., ['significance_inflation', 'copula_avoidance', 'chatbot_artifacts'])
+      - 'expected_voice' (optional): which voice should be applied. Left out when
+        no voice is requested
+      - 'ai_patterns_present': list of AI patterns in the source. Cases of the
+        regression set use slugs from prose/knowledge-base/patterns.md, older
+        cases use descriptive names (e.g., ['significance_inflation'])
       - 'difficulty': easy, medium, or hard (density of AI patterns)
+      - 'personality_level': 0.0-1.0, how much personality the text should have
+      Cases of the regression set (those with an 'origin') also have:
+      - 'origin': blog or upstream-tests
+      - 'upstream_case' (upstream cases only): 1 to 19
+      - 'request': the instruction without the text
+      - 'verdict': result of the blind comparison of 2026-12-20 (current,
+        upstream, tie, or none)
+      - 'expected_direction': list of short sentences
+      - 'upstream_check' (upstream cases only): upstream's own expectation
+      - 'expect_unchanged' (optional): true when the text has to come back as it is
+      - 'allow' (optional): rules of scripts/check-rewrites.py that do not apply
+        (first_person_singular, first_person_plural, dashes, numbers_added,
+        numbers_dropped, quotes)
 
 inputs:
   tools:
@@ -68,9 +85,10 @@ judges:
   - name: ai_patterns_removed
     description: |
       Reads the rewritten source.md from modified_files and scans for
-      high-confidence AI vocabulary and patterns from all 24 humanizer
-      categories. For inline text cases (no source file), falls back to
-      parsing assistant text from JSONL stdout.
+      high-confidence phrases of the pattern catalog
+      (prose/knowledge-base/patterns.md). Text inside quotations is ignored,
+      because the humanizer has to copy it exactly. For inline text cases (no
+      source file), falls back to parsing assistant text from JSONL stdout.
     check: |
       import re, json
       # Prefer modified source.md (file-based cases)
@@ -107,6 +125,10 @@ judges:
               text = "\n".join(clean)
       if not text.strip():
           return (False, "No rewritten text found")
+      # Quotations are copied from the source, so no pattern applies to them
+      text = re.sub(r'(?<!\w)["“](?=\S)(?:(?!\n\s*\n)[^"“”])+["”](?!\w)', " ", text)
+      text = re.sub(r"(?<!\w)['‘](?=\S)(?:(?!\n\s*\n)[^'‘’]|(?<=\w)['’](?=\w))+['’](?!\w)",
+                    lambda m: " " if len(m.group(0).split()) >= 3 else m.group(0), text)
       patterns = {
           "delve": r"\bdelve[sd]?\b",
           "leverage": r"\bleverag(e[sd]?|ing)\b",
@@ -120,7 +142,7 @@ judges:
           "underscore_verb": r"\bunderscor(e[sd]?|ing)\b",
           "showcase": r"\bshowcas(e[sd]?|ing)\b",
           "foster": r"\bfoster(s|ed|ing)\b",
-          "em_dash": "—",
+          "dash": "[—–]",
           "chatbot_hope": r"I hope this helps",
           "chatbot_letmeknow": r"[Ll]et me know",
           "chatbot_hereis": r"[Hh]ere is (a|an|the)\b",
@@ -138,55 +160,11 @@ judges:
           return (False, f"AI patterns remain: {found}")
       return (True, "No high-confidence AI patterns detected")
 
-  - name: voice_announced
-    description: |
-      Checks that the humanizer announced which voice profile it is applying.
-      Looks in assistant text output for voice announcement patterns.
-    check: |
-      import re, json
-      raw = outputs.get("stdout", "")
-      texts = []
-      for line in raw.splitlines():
-          try:
-              evt = json.loads(line)
-          except (json.JSONDecodeError, ValueError):
-              continue
-          if evt.get("type") != "assistant":
-              continue
-          if evt.get("parent_tool_use_id"):
-              continue
-          for block in evt.get("message", {}).get("content", []):
-              if block.get("type") == "text":
-                  texts.append(block["text"])
-      text = " ".join(texts)
-      # Look for voice announcement patterns ([\w-]+ for hyphenated voices)
-      patterns = [
-          r"[Rr]ewriting with \*{0,2}([\w-]+)\*{0,2} voice",
-          r"(?:using|applying|with) (?:the )?[\"']?([\w-]+)[\"']? voice",
-          r"([\w-]+) voice (?:profile|applied|detected|selected)",
-      ]
-      voice = None
-      for p in patterns:
-          match = re.search(p, text, re.IGNORECASE)
-          if match:
-              voice = match.group(1)
-              break
-      if not voice:
-          return (False, "No voice announcement found")
-      expected = outputs.get("annotations", {}).get("expected_voice", "")
-      if expected:
-          v = voice.lower()
-          e = expected.lower()
-          # Accept exact match, or if expected voice appears as a component
-          # (e.g., "technical-casual" matches expected "technical")
-          if v != e and e not in v.split("-") and not v.startswith(e):
-              return (False, f"Announced '{voice}' but expected '{expected}'")
-      return (True, f"Voice announced: {voice}")
-
   - name: filler_and_hedging
     description: |
       Reads the rewritten source.md from modified_files and checks for
-      remaining filler phrases and excessive hedging (categories 22-23).
+      remaining filler phrases and stacked qualifiers (catalog entries
+      filler-phrases and stacked-qualifiers).
     check: |
       import re
       modified = outputs.get("modified_files", {})
@@ -255,34 +233,37 @@ judges:
 
   - name: naturalness
     description: |
-      Voice-aware LLM judge that assesses whether rewritten text matches the
-      expected personality level for its voice profile. Technical/reference
-      voices should sound clean and precise (not opinionated). POV/narrative
-      voices should have strong personality. Evaluates prose content only.
+      LLM judge that assesses whether the rewritten text is pleasant to read,
+      keeps the register of its source, and matches an explicitly requested
+      voice. First person and opinions earn nothing unless the case has a basis
+      for them. Evaluates prose content only.
     prompt: |
-      You are evaluating whether rewritten text sounds naturally human-written
-      and matches the expected personality level for its voice profile.
+      You are evaluating whether rewritten text reads naturally and fits its
+      source and, if one was requested, its voice.
 
-      ## Voice profile context (from test case annotations):
+      ## Original request and text (from the test case input):
+      {{ inputs }}
+
+      ## Test case annotations:
       {{ annotations }}
-
-      The `personality_level` annotation (0.0-1.0) indicates how much
-      personality, opinion, and character the voice is SUPPOSED to have:
-      - 0.0-0.3: Minimal personality. Neutral, objective, encyclopedic.
-        Clean Wikipedia-style prose IS the goal. Score 5 for clear, precise,
-        well-structured informational writing.
-      - 0.4-0.6: Moderate personality. Professional but approachable.
-        Some sentence rhythm variation, occasional concrete observations.
-        Score 5 for competent, clear prose with subtle personality touches.
-      - 0.7-0.8: High personality. Engaged, warm, or persuasive.
-        Opinions, anecdotes, varied rhythm expected. Score 5 for writing
-        that feels like a real person explaining something they care about.
-      - 0.9-1.0: Very high personality. Strong opinions, first-person,
-        punchy rhythm, reactions. Score 5 for writing that sounds like a
-        specific person with a distinct voice and viewpoint.
 
       ## Rewritten text (modified files from skill execution):
       {{ outputs }}
+
+      ## First person and opinions
+
+      Do NOT reward first person, opinions, reactions or anecdotes for their own
+      sake. They have a basis only when the input names a voice that calls for
+      them, or when the original text already has them. Without a basis:
+      - Added first person or added opinions lower the score to 2 or less.
+      - Plain, neutral prose is a good result and can score 5.
+      With a basis, `personality_level` (0.0-1.0) says how much personality to
+      expect: up to 0.3 clean and objective, 0.4 to 0.6 professional but
+      approachable, from 0.7 engaged, with the opinions and the rhythm of the
+      voice or of the source.
+
+      A text that already read well may come back unchanged. That is a good
+      result, not a missing rewrite.
 
       ## Important: what to evaluate
 
@@ -296,27 +277,23 @@ judges:
 
       ## Evaluation criteria
 
-      Score 1-5 (calibrated to the personality_level):
-      1 = Sounds AI-generated regardless of voice; formulaic; broken rhythm
-      2 = Some improvement but doesn't match the voice's personality target
-      3 = Adequate; matches personality level but reads as generic
-      4 = Good match for the voice; appropriate personality level applied well
-      5 = Excellent match; the prose sounds like exactly what this voice
-          profile should produce, whether that's clean reference docs or
-          opinionated blog posts
+      Score 1-5:
+      1 = Formulaic, broken rhythm, or clearly AI-generated
+      2 = Some improvement, but the register is wrong or personality was added
+          without a basis
+      3 = Adequate, but still generic or stiff in places
+      4 = Reads well and fits the register of the source or the requested voice
+      5 = Pleasant to read from start to end, and exactly the register that the
+          source or the requested voice calls for
 
-      Consider (weight these based on personality_level):
-      - Does sentence length vary naturally?
-      - Is the personality level appropriate for the voice (not too much, not too little)?
-      - Does it use concrete details rather than vague claims?
-      - Would you guess this was written by a human?
-      - For high-personality voices: opinions, reactions, first-person, humor?
-      - For low-personality voices: precision, clarity, objectivity, structure?
+      Consider:
+      - Does the rhythm follow the thought instead of a pattern?
+      - Are the sentences clear and direct?
+      - Does it still sound like the writer of the original?
+      - Is it free of staged reveals, slogans and filler?
 
 thresholds:
   ai_patterns_removed:
-    min_pass_rate: 1.0
-  voice_announced:
     min_pass_rate: 1.0
   filler_and_hedging:
     min_pass_rate: 1.0

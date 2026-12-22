@@ -1,0 +1,13 @@
+origin: upstream-tests
+upstream_case: 19
+request: "Humanize this."
+verdict: upstream
+expected_direction:
+  - "Keep both filters and drop both generic explanations."
+  - "Do not explain what a filter does."
+upstream_check: "Keep both filters. Drop both generic explanations."
+ai_patterns_present:
+  - one-line-closers
+  - repeated-openings
+difficulty: easy
+personality_level: 0.3

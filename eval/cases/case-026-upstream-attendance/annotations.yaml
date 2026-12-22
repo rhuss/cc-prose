@@ -1,0 +1,10 @@
+origin: upstream-tests
+upstream_case: 9
+request: "Humanize this."
+verdict: none
+expected_direction:
+  - "Keep the four members, the one attendee and the 25%."
+upstream_check: "Preserve four members, one attendee and 25% attendance."
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.4

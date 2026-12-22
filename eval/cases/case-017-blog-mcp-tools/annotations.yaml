@@ -1,0 +1,13 @@
+origin: blog
+request: "Humanize this."
+verdict: current
+expected_direction:
+  - "Prefer the brief and direct version. The verdict was close."
+  - "Turn denials of a position nobody took into direct claims."
+  - "Keep all counts, model names, quotations and links."
+ai_patterns_present:
+  - not-x-but-y
+  - one-line-closers
+  - staged-run-up
+difficulty: medium
+personality_level: 0.4

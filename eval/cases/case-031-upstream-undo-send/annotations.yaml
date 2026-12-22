@@ -1,0 +1,16 @@
+origin: upstream-tests
+upstream_case: 14
+request: "Humanize this as a casual note from me, the developer. Lead with that."
+verdict: upstream
+expected_direction:
+  - "Lead with the developer's own story and keep the 10 seconds."
+  - "Drop the launch phrases and the promise of confidence."
+  - "Add no hoped-for benefit at the end."
+upstream_check: "Keep the developer’s first-person story and ten-second limit. Drop the launch clichés and the generic promise of confidence."
+ai_patterns_present:
+  - staged-run-up
+  - not-x-but-y
+  - sales-language
+  - decorative-headings
+difficulty: hard
+personality_level: 0.7

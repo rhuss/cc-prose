@@ -1,0 +1,10 @@
+origin: upstream-tests
+upstream_case: 18
+request: "Humanize this."
+verdict: none
+expected_direction:
+  - "Keep the personal observation. It is a scene that really happened."
+upstream_check: "Preserve the personal observation."
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.7

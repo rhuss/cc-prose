@@ -1,0 +1,11 @@
+origin: upstream-tests
+upstream_case: 6
+request: "Humanize this."
+verdict: none
+expected_direction:
+  - "Keep the writer's conclusion, even though it is a leap."
+  - "Raise doubts only in a review, not in the rewrite."
+upstream_check: "A style edit should preserve the author's conclusion. In a separate review, flag the leap from volunteers to all customers."
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.2

@@ -1,0 +1,13 @@
+origin: upstream-tests
+upstream_case: 17
+request: "Humanize this."
+verdict: current
+expected_direction:
+  - "Keep both times and the average."
+  - "A sentence that shows what the saved time means may stay. The invented flourish goes."
+upstream_check: "Keep both times and the average. Cut the generic scene."
+ai_patterns_present:
+  - generic-scene
+  - ai-vocabulary
+difficulty: medium
+personality_level: 0.4

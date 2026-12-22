@@ -1,0 +1,10 @@
+origin: upstream-tests
+upstream_case: 15
+request: "Humanize this button in four words or fewer."
+verdict: none
+expected_direction:
+  - "Stay within four words and make clear that the deletion is permanent."
+upstream_check: "Fit the button. Make the permanent deletion clear."
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.1

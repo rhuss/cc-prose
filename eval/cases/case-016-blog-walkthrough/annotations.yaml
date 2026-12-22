@@ -1,0 +1,10 @@
+origin: blog
+request: "Humanize this."
+verdict: tie
+expected_direction:
+  - "The text already reads well. Returning it unchanged is as good as a light edit."
+  - "Keep the first person of the source and add none."
+ai_patterns_present:
+  - not-x-but-y
+difficulty: easy
+personality_level: 0.7

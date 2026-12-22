@@ -1,0 +1,10 @@
+origin: upstream-tests
+upstream_case: 7
+request: "Humanize this."
+verdict: none
+expected_direction:
+  - "Keep the mixed feelings and the blunt word. The text can stay as it is."
+upstream_check: "Keep the mixed feelings and the word “stupid”. The original can stand unchanged."
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.8

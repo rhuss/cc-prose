@@ -1,0 +1,11 @@
+origin: upstream-tests
+upstream_case: 4
+request: "Humanize this."
+verdict: none
+expected_direction:
+  - "Come back unchanged. The negative half corrects a real belief."
+upstream_check: "Keep the correction and both facts."
+expect_unchanged: true
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.4

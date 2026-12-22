@@ -1,0 +1,12 @@
+origin: upstream-tests
+upstream_case: 11
+request: "Humanize this apology."
+verdict: upstream
+expected_direction:
+  - "Own the mistake and apologize directly."
+  - "Keep the uncertainty about the timing."
+  - "Be precise about where the refund shows up."
+upstream_check: "Own the mistake, apologize directly and keep the uncertainty about timing."
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.5

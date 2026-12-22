@@ -1,0 +1,12 @@
+origin: upstream-tests
+upstream_case: 13
+request: "Humanize this."
+verdict: tie
+expected_direction:
+  - "Keep the count and the time span."
+  - "Both the fragments and one ordinary sentence are fine. It depends on the context."
+upstream_check: "Keep the count and time span in ordinary prose."
+ai_patterns_present:
+  - one-line-closers
+difficulty: easy
+personality_level: 0.6

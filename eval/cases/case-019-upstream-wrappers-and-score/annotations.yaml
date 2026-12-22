@@ -1,0 +1,14 @@
+origin: upstream-tests
+upstream_case: 2
+request: "Humanize this."
+verdict: current
+expected_direction:
+  - "Drop both chatbot wrappers."
+  - "Copy the quotation exactly, including its dash."
+  - "Write the score without a dash, as 7 to 2."
+upstream_check: "Drop both wrappers. Copy the quotation and score exactly."
+ai_patterns_present:
+  - chatbot-residue
+  - dashes
+difficulty: easy
+personality_level: 0.2

@@ -1,0 +1,11 @@
+origin: upstream-tests
+upstream_case: 1
+request: "Humanize this message."
+verdict: none
+expected_direction:
+  - "Come back unchanged, including the lowercase and the abbreviations."
+upstream_check: "Return the original unchanged, including \"tried\" and \"lmk\"."
+expect_unchanged: true
+ai_patterns_present: []
+difficulty: easy
+personality_level: 0.8

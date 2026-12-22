@@ -1,0 +1,12 @@
+origin: upstream-tests
+upstream_case: 8
+request: "Humanize this for a first-time spreadsheet user."
+verdict: upstream
+expected_direction:
+  - "Explain it for a beginner in one or two concise sentences."
+  - "Add nothing beyond what makes the term clear. An example reference is fine."
+upstream_check: "Make it clear what stays fixed when copying a formula. A cell reference can help."
+ai_patterns_present:
+  - ai-vocabulary
+difficulty: medium
+personality_level: 0.2

@@ -49,7 +49,7 @@ A passage counts once, for the entry that matches it best.
 
 ## Not reliable on their own
 
-None of these is a finding by itself:
+None of these shows by itself that a text is AI-written. Do not report one that matches no entry. A single match of a `weak alone` entry is reported as LOW at most:
 
 - Perfect grammar and a consistent style. Many writers are professionals or have an editor.
 - A mix of casual and formal registers.
@@ -66,7 +66,7 @@ None of these is a finding by itself:
 
 ## Human writing signals
 
-These point to a person. Leave them alone when editing, and do not fake them:
+These point to a person. Leave them alone when editing, and do not fake them. Only an explicit profile that asks for self-correction markers may add a few:
 
 - **Specific, odd detail** that is hard to make up, like "the lawyer who used to work upstairs from my dentist".
 - **Mixed feelings** and tension that stays unresolved.
@@ -83,14 +83,14 @@ These point to a person. Leave them alone when editing, and do not fake them:
 - **Group:** A
 - **Upstream:** 1
 - **Strength:** strong
-- **Differs from upstream:** The test is stricter. The negative half stays only when it corrects something that was stated or that the reader really believes.
+- **Differs from upstream:** The test is stricter. The negative half stays only when it corrects something that was stated or that the reader is likely to assume. That it says something is not enough.
 - **Detect:** "It's not just X, it's Y", "not only X but Y", "less X, more Y", "rather than simply X". A denial in one sentence with the correction in the next. A clipped denial at the end, such as "no guessing".
-- **Keep:** A correction of a stated or likely belief, and a contrast where both halves tell the reader something.
+- **Keep:** A correction of something that was stated, or of what the reader is likely to assume.
   - "We didn't lose the backups. We lost the encryption keys."
 - **Fix:** Drop the negative half and state the claim directly. If the negative half holds a fact, give that fact its own statement.
   - Before: It's not just a faster build tool. It's a workflow upgrade that saves hours every week.
   - After: The new build tool is faster and saves hours every week.
-- **When generating:** Say what is the case. Deny only what the reader is likely to believe.
+- **When generating:** Say what is the case. Deny only what the reader is likely to assume.
 
 ### one-line-closers: One-line closers and dramatic fragments
 
@@ -215,7 +215,7 @@ These point to a person. Leave them alone when editing, and do not fake them:
 - **Keep:** The passive when the actor is unknown or unimportant, and short labels in an interface.
 - **Fix:** Name the actor if the text says who it is. Do not guess.
   - Before: An error was made on our end and you were charged twice. A refund was issued today.
-  - After: Sorry, we charged you twice. We refunded the extra charge today.
+  - After: We made an error and charged you twice. We issued a refund today.
 - **When generating:** Say who does what.
 
 ## C. Inflation and borrowed authority
@@ -225,8 +225,8 @@ These point to a person. Leave them alone when editing, and do not fake them:
 - **Group:** C
 - **Upstream:** 12
 - **Strength:** weak alone
-- **Detect:** Clusters of these words: additionally, align with, comprehensive, crucial, delve, emphasize, enduring, enhance, facilitate, foster, garner, harness, highlight (verb), interplay, intricate, key (adjective), landscape (figurative), leverage, meaningful, meticulous, paramount, pivotal, quietly, robust, showcase, tapestry, testament, underscore, utilize, valuable, vibrant.
-- **Keep:** A precise technical term, a literal use ("I turned the key quietly"), a word the writer likes. One match proves nothing.
+- **Detect:** These words, above all several of them together: additionally, align with, comprehensive, crucial, delve, emphasize, enduring, enhance, facilitate, foster, garner, harness, highlight (verb), interplay, intricate, key (adjective), landscape (figurative), leverage, meaningful, meticulous, paramount, pivotal, quietly, robust, showcase, tapestry, testament, underscore, utilize, valuable, vibrant.
+- **Keep:** A precise technical term, a literal use ("I turned the key quietly"), a word the writer likes.
 - **Fix:** Use the plain word, or cut the empty praise.
   - Before: Additionally, the widespread adoption of pasta is an enduring testament to Italian influence on the Somali culinary landscape.
   - After: Pasta is widespread in Somali cooking, which shows the Italian influence.
@@ -352,8 +352,8 @@ These point to a person. Leave them alone when editing, and do not fake them:
 - **Upstream:** 21
 - **Strength:** weak alone
 - **Detect:** Curly quotation marks and apostrophes where the target format uses straight ones.
-- **Keep:** The marks of the target format. The words inside a quotation never change.
-- **Fix:** Use the marks of the target format, and the same ones throughout. Without a known format, leave the marks as they are.
+- **Keep:** Direct quotations, including their marks, and the marks of the target format.
+- **Fix:** Use the marks of the target format in the writer's own text. Without a known format, leave the marks as they are.
 - **When generating:** Use straight marks unless the format asks for curly ones.
 
 ## E. Leftovers from the chat and the draft
@@ -403,7 +403,7 @@ These point to a person. Leave them alone when editing, and do not fake them:
 - **Keep:** Origin of data, methods, reading conventions, and changes in release notes, migration guides and design decisions.
 - **Fix:** Describe the subject as it is now.
   - Before: The figures in the table below are drawn from vendors' published prices. A blank indicates an unpublished price. The figures were checked in June.
-  - After: We checked vendors' published prices in June. A blank means the vendor didn't publish a price.
+  - After: The figures are vendors' published prices, checked in June. A blank means that the price is unpublished.
 - **When generating:** Write about the subject. Mention the document only when the reader needs it to find something.
 
 ## F. Writing for the wrong reader
@@ -469,7 +469,7 @@ These have no counterpart upstream.
 - **Keep:** Different words for different things, and a pronoun where the reference is clear.
 - **Fix:** Pick one term and repeat it, or join the sentences.
   - Before: The protagonist faces many challenges. The main character must overcome obstacles. The hero returns home.
-  - After: The protagonist faces many challenges, overcomes them and returns home.
+  - After: The protagonist faces many challenges, must overcome obstacles, and returns home.
 - **When generating:** One term for one thing.
 
 ### false-ranges: False ranges

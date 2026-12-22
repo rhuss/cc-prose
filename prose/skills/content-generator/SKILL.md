@@ -495,8 +495,8 @@ Follow the **When generating** line of every catalog entry while you write, also
 
 Check which voice basis you have (Voice basis section of the catalog):
 
-- **Explicit profile, writing sample or request:** Apply first person, opinions, humor and emotion as far as it asks for them. An opinion has to follow from the material. A personal experience has to come from the user.
-- **Detected voice or none:** Use formality and rhythm only. Write without first person and without opinions of your own. Plain prose that explains its subject well is the goal.
+- **Explicit profile, writing sample, request, or supplied material that already has them:** Apply first person, opinions, humor and emotion as far as the basis goes. Material in the first person stays in the first person. An opinion has to follow from the material. A personal experience has to come from the user.
+- **None of these, also with a detected voice:** Use formality and rhythm only. Write without first person and without opinions of your own. Plain prose that explains its subject well is the goal.
 
 In both cases vary the sentence length with the thought, and say openly what is uncertain or unresolved.
 
@@ -516,6 +516,8 @@ Scan the text against the **Detect** field of every catalog entry:
 2. Rephrase every match of a `strong` entry, also when it is the only one in the text.
 3. Rephrase a match of a `weak alone` entry when another pattern occurs in the same paragraph, when it hurts the sentence, or when three or more different words of `ai-vocabulary` meet in one paragraph.
 4. Search for em and en dashes, and count the triads in the whole text.
+
+If the user gave a writing sample, a pattern that belongs to its style stays. This does not hold for dashes, the Protect section and stoplist words.
 
 Style rules of the project are checked separately below and always apply.
 
@@ -713,7 +715,7 @@ This should NEVER happen due to self-validation. But if user reports a forbidden
 ## Key Principles
 
 1. **Prevention over correction**: Generate compliant content from the start
-2. **Catalog authority**: The pattern catalog is the only list of patterns. `strong` entries are never acceptable
+2. **Catalog authority**: The pattern catalog is the only list of patterns. `strong` entries are not acceptable, unless they belong to the style of the user's writing sample (dashes never are)
 3. **Stoplist supremacy**: Constitutional rule, overrides everything else
 4. **Style guide authority**: Project-specific rules are mandatory
 5. **Voice needs a basis**: First person and opinions come from the user, a sample or an explicit profile, never from a detected voice
@@ -734,7 +736,7 @@ This should NEVER happen due to self-validation. But if user reports a forbidden
 **Generated content should:**
 - Pass all style checks without changes
 - Use 100% preferred terminology from wordlist
-- Contain no `strong` pattern of the catalog
+- Contain no `strong` pattern of the catalog, apart from the style of a writing sample
 - Contain ZERO stoplist words
 - Follow ALL style guide conventions
 - Match voice profile (if configured)

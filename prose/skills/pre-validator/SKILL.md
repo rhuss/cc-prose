@@ -83,7 +83,7 @@ fi
 ### Phase 1: AI Pattern Scan
 
 1. **Scan** the whole file for each entry of the catalog, using its **Detect** field. Count triads across the whole text as well.
-2. **Drop false alarms.** Check each match against the entry's **Keep** field, the Protect section, and the section "Not reliable on their own". Text inside quotations, code and link targets is never a finding.
+2. **Drop false alarms.** Check each match against the entry's **Keep** field and the Protect section. Do not report anything that matches no entry, in particular the items under "Not reliable on their own". Text inside quotations, code and link targets is never a finding.
 3. **Assign the severity** by the Severity section of the catalog:
 
    | Severity | Finding |

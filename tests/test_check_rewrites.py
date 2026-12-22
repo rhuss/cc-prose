@@ -117,6 +117,7 @@ class RuleTests(unittest.TestCase):
                 ('It costs $5-10M.', 'It costs $5 million to $10 million.'),
                 ('Between 100 and 200 users came.', 'Between one hundred and two hundred users came.'),
                 ('It has 2,000 and 3,000 users.', 'It has two thousand and three thousand users.'),
+                ('It has 3,000 to 5,000 users.', 'It has three to five thousand users.'),
                 ('It has 120,000 users.', 'It has one hundred and twenty thousand users.'),
                 ('It has 2,300 users.', 'It has two thousand three hundred users.'),
                 ('It opens at 3:00 pm.', 'It opens at 3 pm.'),
@@ -132,6 +133,7 @@ class RuleTests(unittest.TestCase):
                 ('A rise by 1% after a deploy.', 'A rise after a deploy.'),
                 ('A rise after a deploy.', 'A rise by 1% after a deploy.'),
                 ('It runs on Python 3.10.', 'It runs on Python 3.1.'),
+                ('Set `--workers 5` first. It took 5 hours.', 'Set `--workers 5` first. It took hours.'),
                 ('It costs S$500.', 'It costs S$600.'),
                 ('Between one hundred and two hundred users.', 'About 10,200 users.'),
                 ('It shipped on 2026-03-04.', 'It shipped on 2026-05-04.')]:

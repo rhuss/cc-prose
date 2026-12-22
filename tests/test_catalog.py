@@ -1,4 +1,5 @@
 """Structure of the pattern catalog, and how the skills use it."""
+import importlib.util
 from pathlib import Path
 import re
 import unittest
@@ -148,6 +149,15 @@ class CatalogTests(unittest.TestCase):
                          'according to a 2019 survey'):
             self.assertNotIn(invented, self.text)
         self.assertNotRegex(self.text, r'(?i)have opinions|let some mess in')
+
+    def test_fix_examples_pass_the_rewrite_check(self):
+        spec = importlib.util.spec_from_file_location('check_rewrites_for_catalog', ROOT / 'scripts/check-rewrites.py')
+        check = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(check)
+        examples = re.findall(r'  - Before: (.+)\n  - After: (.+)', self.text)
+        self.assertGreater(len(examples), 20)
+        for before, after in examples:
+            self.assertEqual(check.compare(before, after).failures, [], before)
 
 
 HUMANIZER = ROOT / 'prose/skills/humanizer/SKILL.md'

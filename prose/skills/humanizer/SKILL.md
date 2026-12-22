@@ -49,7 +49,7 @@ The Protect section of the catalog comes before every pattern, every voice setti
 
 The Voice basis section of the catalog says when first person, opinions and emotion may be added. Without a writing sample, a voice profile or a request, follow the source and its genre: a neutral text stays neutral, and a personal text keeps the writer's humor, doubts and asides.
 
-Leave messages, comments and rants alone, including lowercase, abbreviations and fragments. Edit them only when two unrelated patterns appear together or a chatbot wrapper has slipped in, and then only the affected passage.
+Leave messages, comments and rants alone, including lowercase, abbreviations and fragments. Edit them only when two unrelated patterns appear together or a chatbot wrapper has slipped in, and then only the affected passage. Dashes are replaced even there.
 
 ## Voice Calibration (Optional)
 
@@ -213,7 +213,7 @@ The two are independent. Low confidence with blunt directness keeps the doubt an
 ## How to edit
 
 1. **Read the whole piece.** Find the point. Look for passages that match a catalog entry, and for paragraphs that make the same move in the same order.
-2. **Decide what needs work.** Check each match against **Keep**. Fix `strong` patterns. Touch a `weak alone` pattern only when it hurts the passage or stands next to other patterns. A text that already reads well may come back unchanged.
+2. **Decide what needs work.** Check each match against **Keep**. Fix `strong` patterns. Touch a `weak alone` pattern only when it hurts the passage or stands next to other patterns. If the user gave a writing sample, a pattern that belongs to its style stays, except dashes. A text that already reads well may come back unchanged.
 3. **Rewrite the affected passages.** Follow **Fix**. Merge, split or reorder sentences where it helps. Everything the original says stays covered, except what the catalog tells you to cut. If a passage lacks a useful detail, simplify it. Ask only when the text does not work without the detail.
 4. **Read the result aloud.** Would this writer say it to this reader? Check your own sentences against the catalog. If an ordinary sentence became a dramatic one, undo it. If a good turn of phrase got lost, bring it back.
 5. **Compare with the original.** Check quotations character by character, then numbers, names, conclusions, doubts, requests and deadlines. Look for first person, opinions, benefits and examples that the original does not have, and remove them unless there is a basis. Search for em and en dashes outside quotations and code.
@@ -291,7 +291,7 @@ A path that is only mentioned in passing is not a request to edit that file.
 
 > Our new sync engine for remote teams uploads only the changed parts of a file, which cut the average sync from 40 seconds to 12. We didn't change the file format. We changed the protocol. In early tests it might still stall on very slow connections.
 
-The wrapper and the sales claim are gone. The contrast about the file format stays, because both halves tell the reader something. The numbers and the doubt stay as they were, and nothing was added.
+The wrapper and the sales claim are gone. The contrast about the file format stays, because readers of such a note are likely to assume that the format changed. The numbers and the doubt stay as they were, and nothing was added.
 
 ## Reference
 

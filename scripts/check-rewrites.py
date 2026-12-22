@@ -188,6 +188,7 @@ NUMBER = re.compile(
     rf'|(?P<scale>(?i:k|bn|m)|B)(?![A-Za-z0-9])|[ -](?P<word>(?i:{MULTIPLIER}))\b)?')
 # "5-10M" and "$5 to $10 million": the first number has the scale of the second
 RANGE = re.compile(rf'({DIGITS})((?:-|–| to )[$€£]?{DIGITS})((?i:k|bn)|[MB]|[ -](?i:{MULTIPLIER}))(?![A-Za-z0-9])')
+WORD_RANGE = re.compile(rf'\b({SMALL})( to | or |-)({SMALL}) ({MULTIPLIER})\b', re.I)
 NOT_A_NUMBER = re.compile(
     r'(?<![A-Za-z0-9$])\$[A-Z]{1,3}\$?\d+\b'                 # $A$1
     r'|(?<![A-Za-z0-9])[A-Za-z_]+\d[A-Za-z0-9_]*(?:\.\d+)*')  # v2.9.0, K8s, A1
@@ -221,6 +222,7 @@ def numbers(text):
     text = ISO_DATE.sub(lambda m: f'{int(m[3])} {MONTHS[int(m[2]) - 1]} {m[1]}', text)
     text = re.sub(r'(?<=\d):00\b', '', text)
     text = BETWEEN.sub(r'\1, ', text)
+    text = WORD_RANGE.sub(r'\1 \4\2\3 \4', text)
     text = RANGE.sub(r'\1\3\2\3', text)
     found = {f'{m[1] or m[2]}' for m in MONTH_DATE.finditer(text)}
 
@@ -292,8 +294,8 @@ def number_findings(source, rewrite):
         other = plain(other)
         return set().union(*(numbers(q) for q in quotations if contains(other, quote_text(q))), set())
 
-    added = in_rewrite - in_source - code_source - moved(quoted_source, out_rewrite)
-    dropped = in_source - in_rewrite - code_rewrite - moved(quoted_rewrite, out_source)
+    added = in_rewrite - in_source - (code_source - code_rewrite) - moved(quoted_source, out_rewrite)
+    dropped = in_source - in_rewrite - (code_rewrite - code_source) - moved(quoted_rewrite, out_source)
     added = {v for v in added if not says_the_same(v, out_rewrite, out_source)}
     dropped = {v for v in dropped if not says_the_same(v, out_source, out_rewrite)}
     for rule, values in (('numbers_added', added), ('numbers_dropped', dropped)):

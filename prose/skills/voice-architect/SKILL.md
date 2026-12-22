@@ -2,8 +2,8 @@
 name: voice-architect
 version: 1.1.0
 description: >-
-  Create, list, show, and manage voice profiles for consistent writing
-  personality.
+  Create, list, show, and manage voice profiles for a consistent
+  writing voice.
 allowed-tools:
   - Read
   - Write
@@ -140,7 +140,7 @@ personality_traits:
 
 # Specific phrase patterns to use (never ones that match knowledge-base/patterns.md)
 signature_phrases:
-  - "Let me explain"
+  - "Step by step"
   - "In practice"
   - "As a rule of thumb"
   - "What helped here"
@@ -485,7 +485,7 @@ Display details of a specific voice profile.
 - Directness: Balanced
 
 ### Signature Phrases
-- "Let me explain"
+- "Step by step"
 - "In practice"
 - "As a rule of thumb"
 - "What helped here"

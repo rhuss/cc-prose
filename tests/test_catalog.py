@@ -145,6 +145,11 @@ class CatalogTests(unittest.TestCase):
     def test_house_rules(self):
         self.assertIn('does not lift the ban', self.fields['dashes']['Keep'])
         self.assertIn("We didn't lose the backups. We lost the", self.fields['not-x-but-y']['Keep'])
+        entry = self.fields['not-x-but-y']
+        self.assertTrue(entry['Keep'].startswith(
+            'A correction of something that was stated, or of what the reader is likely to assume.'))
+        self.assertIn('only when it corrects something that was stated or that the reader is likely to assume.',
+                      entry[OPTIONAL])
         self.assertIn('whole text', self.fields['forced-triads']['Detect'])
         self.assertIn('7 to 2', self.fields['dashes']['Fix'])
         self.assertRegex(self.fields['dashes']['Keep'], r'(?i)sample')
@@ -291,23 +296,28 @@ class OtherSkillsTests(unittest.TestCase):
         self.assertIn('Use "I" and "we" only with a voice basis', self.generator)
         self.assertIn('not by announcing what comes next', self.generator)
 
-        for item in ('you/we balance', 'Clear signposting', 'Previews before complex sections',
-                     'Summaries after detailed sections'):
-            self.assertNotIn(item, self.validator)
-        self.assertIn('- [ ] Order and headings guide the reader', self.part(self.validator, '### Phase 4', '### Phase 5'))
+        style = self.part(self.validator, '### Phase 3', '### Phase 4')
+        self.assertIn('**Voice:**\n- [ ] Active voice >80%\n\n', style)
+        flow = self.part(self.validator, '### Phase 4', '### Phase 5')
+        self.assertIn('**Reader Guidance:**\n- [ ] The order guides the reader, and longer texts have headings\n\n', flow)
+        for phase in (style, flow):
+            self.assertNotRegex(phase, r'(?i)signpost|preview|summar|announc|\bwe\b')
 
-        scoring = self.part(self.validator, '## Scoring Algorithm', '## Integration')
-        self.assertRegex(scoring, r'(?m)^\*\*Never take points off, in any category, for:\*\*$')
-        for rule in (r'- Missing "we", or an uneven balance of "you" and "we"\. .*only.*explicit voice profile',
-                     r'- Missing signposts, previews or announcements',
-                     r'- A missing summary'):
-            self.assertRegex(scoring, r'(?m)^' + rule)
-        self.assertRegex(scoring, r'(?m)^The last two count only when the user or the project\'s style rules ask for them\.')
+        self.assertIn('''**Never take points off, in any category, for these unless they were asked for:**
+- Missing "we", or an uneven balance of "you" and "we". Missing first person counts only when an explicit voice profile \
+has `first_person: true`, and the balance only when that profile also sets a ratio. Both count under Voice.
+- Missing signposts, previews or announcements of what comes next. They count under Flow Quality, and only when the user \
+or the project's style rules ask for them.
+- A missing summary. It counts under Flow Quality, and only when the user or the project's style rules ask for one.
+
+The content-generator leaves these out on purpose. Unless they were asked for, do not suggest adding them. First person \
+that an explicit profile forbids still counts under Voice.
+''', self.part(self.validator, '## Scoring Algorithm', '## Integration'))
 
     def test_validator_pronoun_ratio_needs_a_profile(self):
-        phase = self.part(self.validator, '### Phase 6', '### Phase 7')
-        self.assertRegex(phase, r'- \[ \] Pronoun usage matches profile \([^)]*sets one and allows first person\)')
-        self.assertRegex(self.validator, r'(?m)^\| You/We Ratio \(only if the profile sets one\) \|')
+        self.assertIn('- [ ] Pronoun usage matches profile (the "you" to "we" ratio only if the profile sets one and has '
+                      '`first_person: true`)\n', self.part(self.validator, '### Phase 6', '### Phase 7'))
+        self.assertIn('| You/We Ratio (only with a ratio and `first_person: true`) |', self.validator)
 
     def test_named_voice_comes_before_the_project_voice(self):
         humanizer = HUMANIZER.read_text(encoding='utf-8')
@@ -315,11 +325,16 @@ class OtherSkillsTests(unittest.TestCase):
             order = [text.index(name) for name in ('1. **Inline sample**', '2. **Named voice profile**',
                                                    '3. **Configured voice profile**')]
             self.assertEqual(order, sorted(order))
-        step = self.part(self.generator, '### Step 2: Apply Voice Profile', '**Detection algorithm')
-        self.assertRegex(step, r'(?s)a voice the user names in the request.*configured project voice.*auto-detection')
-        self.assertRegex(step, r'no sample, no named voice and no configured voice')
-        self.assertIn('A profile named in the request comes before the configured one',
-                      self.part(self.validator, '### Phase 6', '### Phase 7'))
+            self.assertIn('next available voice source (named voice, configured voice profile, ', text)
+            self.assertIn('applies when the request has no sample and names no voice.', text)
+        self.assertIn('use a voice the user names in the request. Otherwise use the configured project voice, and only '
+                      'then auto-detection.', self.generator)
+        self.assertIn('If there is no sample, no named voice and no configured voice', self.generator)
+        self.assertIn('A profile named in the request comes before the configured one.', self.validator)
+        self.assertIn('Apply the voice named in the request, otherwise the configured one', self.commands['write'])
+        harnesses = (ROOT / 'prose/docs/harnesses.md').read_text(encoding='utf-8')
+        self.assertIn('A voice that the user names in the request comes first. Otherwise select an active project voice',
+                      harnesses)
 
     def test_generator_audit(self):
         audit = self.part(self.generator, '### Step 6b', '### Step 6c')

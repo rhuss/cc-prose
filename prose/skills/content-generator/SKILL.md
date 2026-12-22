@@ -102,7 +102,7 @@ If the user provides a writing sample (their own previous writing, inline or as 
 ### File validation
 
 When the user references a file path for voice matching:
-- If the file does not exist or is unreadable, warn the user and fall back to the next available voice source (configured voice profile, auto-detection, or default behavior).
+- If the file does not exist or is unreadable, warn the user and fall back to the next available voice source (named voice, configured voice profile, auto-detection, or default behavior).
 - If the file is binary (not a text file), warn the user and fall back the same way.
 - Do not silently ignore a bad file reference. The user needs to know their sample was not used.
 
@@ -116,7 +116,7 @@ When multiple voice sources are available, resolve them in this order (first mat
 4. **Auto-detection** (pattern-based voice selection from the request, see Step 2)
 5. **Default behavior** (technical voice, applied like a detected voice)
 
-The inline sample wins because it is the most explicit signal: the user provided it right now, for this specific request. A configured voice profile is a persistent preference that applies when no inline sample is given.
+The inline sample wins because it is the most explicit signal: the user provided it right now, for this specific request. A configured voice profile is a persistent preference that applies when the request has no sample and names no voice.
 
 When an inline sample is used, skip YAML voice profile loading and auto-detection for this request. Do not blend the inline sample with a configured profile.
 

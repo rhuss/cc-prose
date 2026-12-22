@@ -74,7 +74,7 @@ If the user provides a writing sample (their own previous writing), analyze it b
 ### File validation
 
 When the user references a file path for voice matching:
-- If the file does not exist or is unreadable, warn the user and fall back to the next available voice source (configured voice profile, or default behavior).
+- If the file does not exist or is unreadable, warn the user and fall back to the next available voice source (named voice, configured voice profile, or default behavior).
 - If the file is binary (not a text file), warn the user and fall back the same way.
 - Do not silently ignore a bad file reference. The user needs to know their sample was not used.
 
@@ -87,7 +87,7 @@ When multiple voice sources are available, resolve them in this order (first mat
 3. **Configured voice profile** (`.style/voice.yaml` or `.prose/voice.yaml`)
 4. **Default behavior** (follow the source and its genre, also with `voice: auto`)
 
-The inline sample wins because it is the most explicit signal: the user provided it right now, for this specific request. A configured voice profile is a persistent preference that applies when no inline sample is given.
+The inline sample wins because it is the most explicit signal: the user provided it right now, for this specific request. A configured voice profile is a persistent preference that applies when the request has no sample and names no voice.
 
 When an inline sample is used, ignore the configured voice profile for this request. Do not blend the inline sample with the configured voice profile.
 

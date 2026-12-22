@@ -168,7 +168,7 @@ Check against flow-editor rules:
 - [ ] Examples introduced before presented
 
 **Reader Guidance:**
-- [ ] Order and headings guide the reader
+- [ ] The order guides the reader, and longer texts have headings
 
 **Parentheticals:**
 - [ ] Minimal parenthetical insertions
@@ -228,7 +228,7 @@ For an explicit profile (named by the user, or configured for the project with a
 - [ ] Formality level matches profile
 - [ ] Personality level matches profile
 - [ ] Confidence level matches profile (hedging frequency appropriate for confidence value)
-- [ ] Pronoun usage matches profile (the "you" to "we" ratio only if the profile sets one and allows first person)
+- [ ] Pronoun usage matches profile (the "you" to "we" ratio only if the profile sets one and has `first_person: true`)
 - [ ] Contractions match profile setting
 
 **Sentence Patterns:**
@@ -398,7 +398,7 @@ Calculate and report:
 |----------------|--------|--------|--------|
 | Formality | 0.6 | 0.58 | PASS |
 | Personality | 0.7 | 0.65 | PASS |
-| You/We Ratio (only if the profile sets one) | 60/40 | 55/45 | PASS |
+| You/We Ratio (only with a ratio and `first_person: true`) | 60/40 | 55/45 | PASS |
 | Contractions | Yes | 85% used | PASS |
 
 ---
@@ -436,12 +436,12 @@ Would you like me to:
 | Consistency | 15 | -3 per problem (capped at 0) |
 | Voice | 15 | -5 per major mismatch, -2 per minor |
 
-**Never take points off, in any category, for:**
-- Missing "we", or an uneven balance of "you" and "we". The balance counts only under Voice, and only with an explicit voice profile that sets a ratio and allows first person.
-- Missing signposts, previews or announcements of what comes next.
-- A missing summary.
+**Never take points off, in any category, for these unless they were asked for:**
+- Missing "we", or an uneven balance of "you" and "we". Missing first person counts only when an explicit voice profile has `first_person: true`, and the balance only when that profile also sets a ratio. Both count under Voice.
+- Missing signposts, previews or announcements of what comes next. They count under Flow Quality, and only when the user or the project's style rules ask for them.
+- A missing summary. It counts under Flow Quality, and only when the user or the project's style rules ask for one.
 
-The last two count only when the user or the project's style rules ask for them. The content-generator leaves these things out on purpose. Do not suggest adding them either.
+The content-generator leaves these out on purpose. Unless they were asked for, do not suggest adding them. First person that an explicit profile forbids still counts under Voice.
 
 **Recommendation Thresholds:**
 - **PASS**: Score >= 85 AND zero CRITICAL issues

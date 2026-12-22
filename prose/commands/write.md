@@ -54,7 +54,7 @@ Use `/prose:write` explicitly when:
 This command invokes the **content-generator** skill to:
 
 1. Load copyedit configuration (global and project)
-2. Apply the active voice profile (if configured), or detect a voice for formality and rhythm
+2. Apply the voice named in the request, otherwise the configured one, or detect a voice for formality and rhythm
 3. Generate content that follows the style rules and the shared pattern catalog (`knowledge-base/patterns.md`)
 4. Self-validate before presenting output
 5. Run an independent self-audit for texts of 500 words or more, or on request

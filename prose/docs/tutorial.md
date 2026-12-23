@@ -138,7 +138,7 @@ The [pattern catalog](../knowledge-base/patterns.md) has these groups:
 
 ### What Stays
 
-Facts, numbers, quotations, conclusions and doubts stay as they are. The humanizer adds first person or opinions only when a voice profile, a writing sample, your request or the text itself gives a reason. A text that already reads well can come back unchanged.
+Facts, numbers, quotations, conclusions and doubts stay as they are. The humanizer adds first person or opinions only when a voice profile, a writing sample, your request or the text itself gives a reason. In articles, posts and notes it also rephrases stiff sentences. A message or a very short text that already reads well can come back unchanged.
 
 ## Pre-Submission Validation
 

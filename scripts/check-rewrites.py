@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = 'eval/local/'
 SHINGLE = 8
 
-RULES = ('first_person_singular', 'first_person_plural', 'dashes', 'numbers_added', 'numbers_dropped', 'quotes')
+RULES = ('first_person_singular', 'first_person_plural', 'dashes', 'numbers_added', 'numbers_dropped', 'quotes',
+         'hypotheticals_added')
 VERDICTS = ('current', 'upstream', 'tie', 'none')
 ORIGINS = ('blog', 'upstream-tests')
 
@@ -183,6 +184,7 @@ SINGULAR = re.compile(
     WORD_START + r"(?:I(?!\.[A-Za-z])|i(?=['’](?:m|ve|ll|d)\b| [a-z])|[Mm]e|(?:[Mm]y|MY)(?:self)?|[Mm]ine)" + WORD_END)
 PLURAL = re.compile(
     WORD_START + r"(?:[Ww]e|WE|[Uu]s|[Oo]ur|OUR|[Oo]urs|[Oo]urselves|[Ll]et['’]s)" + WORD_END)
+HYPOTHETICAL = re.compile(r"\b(?:would|could|might)(?:n['’]t)?\b", re.I)
 DASH = re.compile(r'[—–―]|&[mn]dash;|(?<=[^\s|])[ \t]+-{2,3}(?:[ \t]+(?=[^\s|])|[ \t]*\n(?=[ \t]*[^\s|-]))')
 
 
@@ -368,6 +370,10 @@ def compare(source, rewrite, allow=frozenset(), expect_unchanged=False):
         if after > before and rule not in allow:
             target = warnings if before else failures
             target.append(Finding(rule, f'{before} -> {after}', after - before))
+
+    before, after = (len(HYPOTHETICAL.findall(without_quotations(text))) for text in (bare_source, bare_rewrite))
+    if after > before and 'hypotheticals_added' not in allow:
+        warnings.append(Finding('hypotheticals_added', f'{before} -> {after}', after - before))
 
     source_text = plain(bare_source)
     dash_text = without_quotations(bare_rewrite, keep=lambda q: not contains(source_text, quote_text(q)))

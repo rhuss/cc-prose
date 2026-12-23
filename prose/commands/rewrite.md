@@ -26,7 +26,7 @@ Transform AI-sounding text into natural, human-written content.
 This command invokes the **humanizer** skill to:
 
 1. Find the AI writing patterns of the shared catalog (`knowledge-base/patterns.md`)
-2. Rewrite only the affected passages, and leave text alone that already reads well
+2. Rewrite the affected passages. In articles, posts and notes, also say stiff sentences the way the writer would say them
 3. Keep facts, numbers, quotations, conclusions and register
 4. Apply a writing sample or a voice profile if there is one. Without one, it adds no first person and no opinions
 

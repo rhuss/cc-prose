@@ -90,6 +90,22 @@ class RuleTests(unittest.TestCase):
         self.assertEqual([w.rule for w in result.warnings], ['first_person_singular'])
         self.assertIn('1 -> 2', result.warnings[0].detail)
 
+    # Hypotheticals
+
+    def test_fact_turned_into_a_hypothetical_is_a_warning(self):
+        source = 'The method grounds every claim in a commit.'
+        for word in ('would ground', 'could ground', 'might ground', "wouldn't ground", 'Would ground', 'couldn’t ground'):
+            result = self.mod.compare(source, f'The method {word} every claim in a commit.')
+            self.assertEqual(result.failures, [], word)
+            self.assertEqual([(w.rule, w.detail) for w in result.warnings], [('hypotheticals_added', '0 -> 1')], word)
+        self.assertEqual(self.rules(source, 'It would ground every claim.', allow=['hypotheticals_added']), (set(), set()))
+
+    def test_hypotheticals_of_the_source_are_no_finding(self):
+        self.assertClean('It might stall and could fail.', 'It could stall and might fail.')
+        self.assertClean('It might stall.', 'It may stall.')
+        for rewrite in ('He said "it would work".', 'Run `would` now.', '```\nwould\n```\nHe said "it would work".'):
+            self.assertClean('He said "it would work". Run now.', rewrite + ' "it would work"')
+
     # Dashes
 
     def test_dashes(self):
@@ -305,7 +321,9 @@ class JudgeTests(unittest.TestCase):
         self.assertTrue(self.judge('ai_patterns_removed', messages=['Reading \u2014 wait.', 'The tool works.']))
 
     def test_filed_rewrites_pass(self):
-        for path in (ROOT / 'eval/runs/2026-12-22-humanizer-3.0.0').glob('*.md'):
+        paths = sorted((ROOT / 'eval/runs/2026-12-23-humanizer-3.0.0').glob('*.md'))
+        self.assertEqual(len(paths), 21)
+        for path in paths:
             text = path.read_text(encoding='utf-8')
             self.assertTrue(self.judge('ai_patterns_removed', text), path.name)
             self.assertTrue(self.judge('filler_and_hedging', text), path.name)

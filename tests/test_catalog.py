@@ -233,6 +233,21 @@ class HumanizerTests(unittest.TestCase):
         self.assertIn('Only the finished text', parts['What to return'])
         self.assertIn('Edit that file and give a short report', parts['What to return'])
 
+    def test_whole_text_is_said_in_the_voice_of_the_writer(self):
+        steps = dict(re.findall(r'(?m)^(\d)\. (.+)$', sections(self.text)['How to edit']))
+        self.assertTrue(steps['2'].endswith(
+            'A message or a text of a few sentences that already reads well may come back unchanged.'))
+        self.assertTrue(steps['3'].startswith(
+            '**Rewrite.** Follow **Fix** for the affected passages. In an article, a post or notes, then go through the '
+            'rest sentence by sentence as well. Say each sentence the way this writer would say it out loud to this '
+            'reader, with plain verbs and with whoever acts as the subject. Leave it alone only if that is already how '
+            'the writer would say it. This changes the wording and nothing else: every point, image and joke stays, and '
+            'no new idea comes in, not even as a transition. '))
+        self.assertIn('A statement about something that exists or happened stays a statement of fact. If the original '
+                      'says what a thing does, do not write what it would, could or might do.', steps['5'])
+        rewrite = (ROOT / 'prose/commands/rewrite.md').read_text(encoding='utf-8')
+        self.assertNotIn('Rewrite only the affected passages', rewrite)
+
     def test_voice_parameters_are_still_there(self):
         for text in ('| 0.0-0.3', '| 0.4-0.6', '| 0.7-1.0', '| hedged |', '| blunt |', 'opening_style', 'transition_style',
                      'avg_length', 'emotional_range', 'self_correction', 'specificity', 'sentence_starters',

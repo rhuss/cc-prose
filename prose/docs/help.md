@@ -95,7 +95,7 @@ Rewrite the passages that sound like AI, without changing what the text says.
 ### What It Does
 
 1. Finds the AI patterns of the [pattern catalog](../knowledge-base/patterns.md)
-2. Rewrites the affected passages and leaves good text alone
+2. Rewrites the affected passages. In articles, posts and notes it also rephrases stiff sentences, without changing what they say
 3. Keeps facts, numbers, quotations, conclusions and register
 4. Applies a writing sample or voice profile if there is one. Without one, it adds no first person and no opinions
 5. Edits the file and reports briefly, or returns only the finished text for inline text. Ask for the changes to see them

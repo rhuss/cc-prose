@@ -72,7 +72,7 @@ python3 scripts/check-rewrites.py check --run 2026-12-22-humanizer-2.9.0
 python3 scripts/check-rewrites.py check --run <new run> --baseline 2026-12-22-humanizer-2.9.0
 ```
 
-The check needs only Python. It compares each rewrite in `eval/runs/<run>/<case>.md` with the source text and reports added first person, dashes, changed numbers and altered quotations. A case can allow a rule, with the reason in its `expected_direction`. The check cannot find invented content or swapped numbers, so a change of the rules also needs somebody who reads both versions.
+The check needs only Python. It compares each rewrite in `eval/runs/<run>/<case>.md` with the source text and reports added first person, dashes, changed numbers and altered quotations. It warns when a rewrite has more "would", "could" or "might" than the source. A case can allow a rule, with the reason in its `expected_direction`. The check cannot find invented content or swapped numbers, so a change of the rules also needs somebody who reads both versions.
 
 ### Leak test
 

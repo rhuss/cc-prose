@@ -31,7 +31,7 @@ Python 3 is required for style initialization and configuration discovery. All h
 Use a Codex build with plugin marketplace support. Install the released package directly from GitHub:
 
 ```bash
-codex plugin marketplace add rhuss/cc-prose --ref v1.2.0
+codex plugin marketplace add rhuss/cc-prose --ref v1.3.0
 codex plugin add prose@prose-plugin-development
 codex plugin list
 ```

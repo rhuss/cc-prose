@@ -1,6 +1,6 @@
 {
   "name": "cc-prose",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Shared prose skills and native OpenCode registration",
   "type": "module",
   "main": ".opencode/plugins/prose.js",

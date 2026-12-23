@@ -31,6 +31,7 @@ Details, each with a test:
 | `25%`, `25 %`, `25 percent` | same value |
 | Markers of ordered lists | ignored |
 | Bare URLs | removed like link targets |
+| More "would", "could" or "might" outside quotations than in the source | warning `hypotheticals_added` with both counts, a hint that a fact may have turned into a hypothetical |
 | `I/O`, Roman `I` after a noun such as "Part I" | not first person |
 | A code fence around the whole rewrite, a fence that was never closed, or a fence that repeats prose of the source | removed, the text inside is checked |
 | `expect_unchanged: true` | rewrite must equal the source except for whitespace at the ends and straight or curly marks |

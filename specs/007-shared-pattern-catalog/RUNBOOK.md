@@ -35,7 +35,7 @@ No fixtures. You need a logged-in `claude` CLI and Python 3.
 **Run:**
 
 ```
-python3 scripts/check-rewrites.py check --run 2026-12-22-humanizer-3.0.0 --baseline 2026-12-22-humanizer-2.9.0
+python3 scripts/check-rewrites.py check --run 2026-12-23-humanizer-3.0.0 --baseline 2026-12-22-humanizer-2.9.0
 ```
 
 **What you should see:** One line per case and no `FAIL`. With the local folder `eval/local` the summary says `24 passed, 0 failed`. Without it, there is a note that the local set is absent and 21 cases pass.

@@ -40,6 +40,15 @@ Answered by the maintainer after the pipeline run. They win over anything in thi
 - Q: The style guide that the init command creates asks for "we" for collaborative exploration, but "we" needs a voice basis. Which one holds? → A: The voice basis. The line is removed from the template. Style guides that already exist are not changed (FR-014).
 - Q: `auto_detect: true` let a detected voice override the configured one. Keep the option? → A: No, it is dropped. Files that still contain it keep working, and the option has no effect (FR-014).
 
+### Maintainer decisions after the second blind read, 2026-12-23
+
+In eight judged passages the maintainer preferred the old humanizer (2.9.0) in five of seven texts, because the new one kept stiff but correct sentences.
+
+- Q: May the humanizer rephrase sentences that match no catalog entry? → A: Yes, in articles, posts and notes, sentence by sentence and in the wording only. No idea is added, and points, images and jokes stay (FR-015).
+- Q: In a test, two statements about an existing method turned into hypotheticals. → A: Statements about things that exist stay statements of fact. The humanizer compares them at the end, and the mechanical check warns (FR-005, FR-015).
+- Q: Should the voice basis rule allow more first person when the author already uses it? → A: No, it stays as it is (FR-014).
+- Q: What does the next blind comparison put side by side? → A: 2.9.0 and the new rules, with two passages per text chosen by a fixed rule and the full texts in an appendix (SC-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare rewrites before and after a change (Priority: P1)
@@ -71,7 +80,7 @@ A writer hands over a draft and gets it back without AI idioms. The rewrite keep
 **Acceptance Scenarios**:
 
 1. **Given** a neutral technical text and no voice profile, **When** it is humanized, **Then** the result has no first person and no opinion that the source lacks.
-2. **Given** a text that already reads well, **When** it is humanized, **Then** it may come back unchanged.
+2. **Given** a message or a text of a few sentences that already reads well, **When** it is humanized, **Then** it may come back unchanged.
 3. **Given** pasted text, **When** it is humanized, **Then** the answer is only the finished text. Findings and change notes appear on request.
 4. **Given** "We didn't lose the backups. We lost the keys.", **When** it is humanized, **Then** it stays as it is.
 5. **Given** a not-X-but-Y sentence whose negative half corrects nothing that was stated and nothing the reader is likely to assume, **When** it is humanized, **Then** it becomes a direct claim.
@@ -140,6 +149,7 @@ The maintainer learns that upstream released a new version. The update workflow 
   - Added or dropped numbers: digits and number words from two up, compared by value as a set. "one", ordinals and "once/twice" are not counted, because they are ordinary words.
   - Altered quotations: the text between the quotation marks is compared, and the style of the marks is ignored. A dropped quotation of one or two words is a warning only.
   - A text that has to come back unchanged, where the case says so.
+  - More "would", "could" or "might" outside quotations than in the source. This is a warning, because a hypothetical can be right.
   - Exceptions listed in the case, per rule.
 - **FR-006**: The check MUST offer a leak test that compares the local unpublished texts and their rewrites, when present, with all tracked and staged files and with the commit messages of the branch. A match is a run of eight consecutive normalized words. The test reports the location and does not print the text.
 - **FR-007**: Rewrites of the regression set by the unchanged humanizer and by the changed one MUST be made by fresh workers and stored for comparison. The baseline MUST be made with the skill text as it was before this change. Rewrites of unpublished texts stay in the local folder.
@@ -164,7 +174,7 @@ The maintainer learns that upstream released a new version. The update workflow 
 **Skills**
 
 - **FR-014**: First person and opinions MUST be added only on the basis of an explicit voice profile, a writing sample, a user request, or a source that already has them. A profile is explicit when the user names it in the request or it is configured for the project with a concrete voice. A writing sample comes first, then a voice named in the request, then the configured project voice. A voice chosen by auto-detection is not explicit: it MUST set formality and rhythm only, and its first-person, opinion, humor and emotion settings are ignored. General generator rules (such as a target share of "we") MUST NOT introduce first person without one of these bases, and the style guide created by the init command MUST NOT ask for it. A detected voice MUST NOT replace a configured one. An `auto_detect` setting in an existing voice file is ignored, and the rest of the file applies.
-- **FR-015**: The humanizer MUST follow the upstream 5.0.2 workflow (start with the reader, how to edit, what to return), read its patterns from the catalog, and keep the harness portability note, the voice calibration, the profile validation, format detection and measurement sections. Measurement validation runs whenever a profile has measurements, whether or not the audit runs.
+- **FR-015**: The humanizer MUST follow the upstream 5.0.2 workflow (start with the reader, how to edit, what to return), read its patterns from the catalog, and in articles, posts and notes also rephrase stiff sentences that match no entry, in the wording only. Statements about things that exist or happened MUST stay statements of fact. It MUST keep the harness portability note, the voice calibration, the profile validation, format detection and measurement sections. Measurement validation runs whenever a profile has measurements, whether or not the audit runs.
 - **FR-016**: The humanizer's personality section MUST go away. The voice-profile parameter rules it holds MUST move to the voice-profile part and stay in force, subject to the Protect section: no confidence setting removes or adds uncertainty about facts or conclusions, and no specificity setting invents detail. Examples and leftover instructions in all skills, including the voice-architect, MUST match the new rules.
 - **FR-017**: By default the humanizer MUST return only the finished text. Findings and change notes are given on request. Warnings about an unusable sample or profile, and the note that an audit ran without a separate worker, may appear outside the finished text. The rewrite command with a file path, or a request that consists of nothing but a file path, edits that file and gives a short report.
 - **FR-018**: In humanizer and content-generator, the separate self-audit worker MUST run only when the draft has 500 words or more (code blocks and metadata not counted), or on request. The audit criterion that flags an evenly neutral tone MUST be removed. An audit finding MUST NOT be fixed by adding content the source lacks.

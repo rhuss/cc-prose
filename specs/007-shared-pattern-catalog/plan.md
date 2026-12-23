@@ -36,7 +36,8 @@ eval.yaml, eval.md                           # judges and schema
 eval/THIRD-PARTY-NOTICES.md                  # upstream MIT notice for the test cases
 eval/cases/case-016-*  ... case-036-*        # T2, T3, upstream cases 1 to 19
 eval/runs/2026-12-22-humanizer-2.9.0/<case>.md   # baseline rewrites (public cases)
-eval/runs/2026-12-22-humanizer-3.0.0/<case>.md   # rewrites after the change
+eval/runs/2026-12-22-humanizer-3.0.0/<case>.md   # rewrites after the change, first wording
+eval/runs/2026-12-23-humanizer-3.0.0/<case>.md   # rewrites after the second blind read
 eval/local/cases/, eval/local/runs/          # git-ignored: T1, T4, T5 and their rewrites
 scripts/check-rewrites.py                    # mechanical check and leak test
 scripts/check-upstream-changes.sh            # accepts an abbreviated commit id

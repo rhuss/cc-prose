@@ -85,9 +85,10 @@ Analyze the request for keywords, context, and intent. Match against patterns be
 
 When multiple patterns match, use this priority:
 1. Explicit user request ("use pov voice") → Use requested voice
-2. Strong keyword match (3+ triggers) → Use matched voice
-3. Context inference (document type) → Use contextual voice
-4. Default → Technical voice
+2. Concrete voice configured for the project → Use configured voice
+3. Strong keyword match (3+ triggers) → Use matched voice
+4. Context inference (document type) → Use contextual voice
+5. Default → Technical voice
 
 ## Configuration
 
@@ -98,14 +99,7 @@ To enable auto-detection, set in project or global config:
 voice: "auto"
 ```
 
-Or specify a default with auto-fallback:
-
-```yaml
-voice: "technical"      # Primary voice
-auto_detect: true       # Override based on context
-```
-
-The primary voice counts as explicit. A voice that overrides it by detection counts as detected.
+With a concrete voice, such as `voice: "technical"`, nothing is detected. Older files may still contain `auto_detect: true`. It has no effect, and the configured voice applies.
 
 ## Examples
 

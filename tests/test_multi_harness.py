@@ -61,6 +61,17 @@ class StylePathsTests(unittest.TestCase):
         self.assertEqual(result['voices'], {'legacy': old, 'shared': new})
         self.assertEqual(result['project_voice'], project)
 
+    def test_created_style_guide_does_not_ask_for_we(self):
+        # "We" needs a voice basis, and a style guide is not one.
+        env = dict(os.environ, HOME=str(self.home))
+        for mode, directory in [('--init', self.project / '.style'),
+                                ('--init-global', self.home / '.claude/style')]:
+            subprocess.run([sys.executable, str(SCRIPT), mode], cwd=self.project, env=env,
+                           stdin=subprocess.DEVNULL, capture_output=True, check=True)
+            guide = (directory / 'styleguide.md').read_text()
+            self.assertIn('- Address reader as "you" for instructions\n- Use contractions naturally', guide)
+            self.assertNotRegex(guide, r'(?i)\bwe\b')
+
     def test_initializer_repeated_stdin_closed_preserves_files(self):
         env = dict(os.environ, HOME=str(self.home))
         for mode, directory in [('--init', self.project / '.style'),

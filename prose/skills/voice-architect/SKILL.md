@@ -528,12 +528,7 @@ Set in project or global config:
 voice: "auto"
 ```
 
-Or specify a default with auto-fallback:
-
-```yaml
-voice: "technical"      # Primary voice
-auto_detect: true       # Override based on context when appropriate
-```
+With a concrete voice, such as `voice: "technical"`, nothing is detected. The configured voice applies.
 
 ## Built-in Voice Templates
 

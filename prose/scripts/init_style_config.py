@@ -86,7 +86,6 @@ Style rules that apply to {"all projects" if is_global else "this project"}.
 
 - Use active voice (>80% target)
 - Address reader as "you" for instructions
-- Use "we" for collaborative exploration
 - Use contractions naturally (don't, can't, won't)
 
 ## Formatting

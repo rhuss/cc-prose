@@ -362,6 +362,20 @@ that an explicit profile forbids still counts under Voice.
                      'What gets me is', 'Let that sink in', "Here's the thing", 'That matters.'):
             self.assertNotIn(text, self.architect)
 
+    def test_detected_voice_never_replaces_the_configured_one(self):
+        harnesses = (ROOT / 'prose/docs/harnesses.md').read_text(encoding='utf-8')
+        self.assertIn('A detected voice never replaces a configured one. Older voice files may still contain '
+                      '`auto_detect: true`. The option has no effect: ignore it and use the rest of the file.', harnesses)
+        self.assertIn('Older files may still contain `auto_detect: true`. It has no effect, and the configured voice '
+                      'applies.', self.autodetect)
+        self.assertEqual(self.autodetect.count('auto_detect'), 1)
+        self.assertIn('2. Concrete voice configured for the project → Use configured voice\n3. Strong keyword match',
+                      self.autodetect)
+        for text in (self.autodetect, self.architect):
+            self.assertIn('voice: "auto"', text)
+            self.assertNotRegex(text, r'(?i)auto-fallback|override based on context|primary voice')
+        self.assertNotIn('auto_detect', self.architect)
+
 
 class SyncReportTests(unittest.TestCase):
     def test_all_former_categories_are_mapped(self):
